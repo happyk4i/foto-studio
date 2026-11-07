@@ -1,4 +1,6 @@
-import { IMG, photo } from "./media";
+import { ButtonApp } from "@/components/atoms/button-app";
+import { Eyebrow } from "@/components/atoms/eyebrow";
+import { IMG, photo } from "@/lib/media";
 
 function Check() {
   return (
@@ -44,7 +46,7 @@ function FloatCard({ icon, title, sub, className, tone = "primary" }: FloatCardP
   );
 }
 
-export default function Hero() {
+export function HeroSection() {
   return (
     <section className="relative overflow-hidden" aria-labelledby="hero-title">
       <div
@@ -53,19 +55,17 @@ export default function Hero() {
       />
 
       <div className="wrap relative grid items-center gap-12 py-10 md:py-14 lg:grid-cols-[1.04fr_1fr] lg:gap-14 lg:py-20">
-        {/* ── Copy ───────────────────────────────────────────── */}
         <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-bold tracking-[0.02em] text-ink-soft">
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[12px] font-bold tracking-[0.02em] text-ink-soft">
             <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
             Untuk momen yang ingin diingat
-          </p>
+          </span>
 
           <h1
             id="hero-title"
             className="mt-5 text-[clamp(2.6rem,6vw,5rem)] font-extrabold leading-[1.04] tracking-[-0.04em] text-ink"
           >
-            Temukan Studio Foto untuk{" "}
-            <span className="text-primary">Momen Terbaikmu.</span>
+            Temukan Studio Foto untuk <span className="text-primary">Momen Terbaikmu.</span>
           </h1>
 
           <p className="mt-5 max-w-[46ch] text-[16.5px] leading-relaxed text-ink-soft md:text-[17.5px]">
@@ -73,27 +73,17 @@ export default function Hero() {
           </p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <a
-              href="#studio"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-7 text-[15px] font-bold text-on-primary shadow-[var(--shadow-float)] transition-all duration-200 hover:bg-primary-hover hover:shadow-[var(--shadow-lift)]"
-            >
+            <ButtonApp href="/studio" size="lg">
               Cari Studio Sekarang
               <span aria-hidden="true">→</span>
-            </a>
-            <a
-              href="#cara-kerja"
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-surface px-6 text-[15px] font-semibold text-ink transition-colors duration-200 hover:border-ink/25 hover:bg-surface-muted"
-            >
+            </ButtonApp>
+            <ButtonApp href="#cara-kerja" variant="secondary" size="lg">
               Lihat cara kerjanya
-            </a>
+            </ButtonApp>
           </div>
 
           <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5">
-            {[
-              "Studio terverifikasi",
-              "Harga transparan",
-              "Booking tanpa chat panjang",
-            ].map((t) => (
+            {["Studio terverifikasi", "Harga transparan", "Booking tanpa chat panjang"].map((t) => (
               <li key={t} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink-soft">
                 <span className="text-success">
                   <Check />
@@ -104,7 +94,6 @@ export default function Hero() {
           </ul>
         </div>
 
-        {/* ── Photography collage ────────────────────────────── */}
         <div className="relative mx-auto w-full max-w-[520px] lg:max-w-none">
           <div className="grid grid-cols-2 gap-3 md:gap-4">
             <div className="row-span-2 overflow-hidden rounded-[20px]">
@@ -137,7 +126,6 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* cream → blush fade near the bottom */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-40 rounded-b-[20px] bg-gradient-to-t from-background via-background/70 to-transparent"
@@ -162,7 +150,13 @@ export default function Hero() {
             icon={
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-                <path d="m8.5 12 2.4 2.4L15.8 9.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="m8.5 12 2.4 2.4L15.8 9.5"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             }
           />

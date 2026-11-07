@@ -1,41 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ButtonApp } from "@/components/atoms/button-app";
+import { Wordmark } from "@/components/atoms/wordmark";
 
 const LINKS = [
-  { label: "Cari Studio", href: "#studio" },
-  { label: "Cara Kerja", href: "#cara-kerja" },
-  { label: "Paket", href: "#paket" },
-  { label: "Testimoni", href: "#testimoni" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Cari Studio", href: "/studio" },
+  { label: "Cara Kerja", href: "/#cara-kerja" },
+  { label: "Paket", href: "/#paket" },
+  { label: "Testimoni", href: "/#testimoni" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
-function Wordmark() {
-  return (
-    <a
-      href="#atas"
-      className="flex items-center gap-2.5 text-[19px] font-extrabold tracking-[-0.03em]"
-    >
-      <span className="grid size-8 place-items-center rounded-[10px] bg-primary text-on-primary">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
-          <path
-            d="M12 7.2 16 14.4H8L12 7.2Z"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-      Studioin
-    </a>
-  );
-}
-
-export default function Nav() {
+export function SiteHeader({ isAuthed = false }: { isAuthed?: boolean }) {
   const [open, setOpen] = useState(false);
 
-  // Lock scroll while the mobile sheet is open
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
     return () => {
@@ -45,14 +24,13 @@ export default function Nav() {
 
   return (
     <header id="atas" className="sticky top-0 z-50">
-      {/* Announcement bar */}
       <div className="bg-ink text-on-primary">
         <div className="wrap flex h-10 items-center justify-center gap-3 text-center text-[12px] sm:text-[13px]">
           <p className="opacity-85">
             Booking studio foto jadi lebih gampang — temukan tempat yang cocok hari ini.
           </p>
           <a
-            href="#studio"
+            href="/studio"
             className="hidden shrink-0 items-center gap-1 font-semibold underline decoration-on-primary/40 underline-offset-4 transition-colors hover:decoration-on-primary sm:inline-flex"
           >
             Lihat studio
@@ -78,18 +56,18 @@ export default function Nav() {
           </nav>
 
           <div className="hidden items-center justify-end gap-2 lg:flex">
-            <a
-              href="#masuk"
-              className="grid h-10 place-items-center rounded-full px-4 text-[14px] font-semibold text-ink-soft transition-colors hover:bg-surface-muted hover:text-ink"
-            >
-              Masuk
-            </a>
-            <a
-              href="#studio"
-              className="grid h-10 place-items-center rounded-full bg-primary px-5 text-[14px] font-bold text-on-primary shadow-[var(--shadow-float)] transition-colors duration-150 hover:bg-primary-hover"
-            >
+            {isAuthed ? (
+              <ButtonApp href="/akun" variant="ghost" size="sm">
+                Akun saya
+              </ButtonApp>
+            ) : (
+              <ButtonApp href="/masuk" variant="ghost" size="sm">
+                Masuk
+              </ButtonApp>
+            )}
+            <ButtonApp href="/studio" size="md">
               Cari Studio
-            </a>
+            </ButtonApp>
           </div>
 
           <button
@@ -131,19 +109,12 @@ export default function Nav() {
                 </a>
               ))}
               <div className="mt-3 flex flex-col gap-2 pb-2">
-                <a
-                  href="#masuk"
-                  className="grid min-h-11 place-items-center rounded-full border border-line bg-surface text-[14px] font-semibold"
-                >
-                  Masuk
-                </a>
-                <a
-                  href="#studio"
-                  onClick={() => setOpen(false)}
-                  className="grid min-h-11 place-items-center rounded-full bg-primary text-[14px] font-bold text-on-primary"
-                >
+                <ButtonApp href={isAuthed ? "/akun" : "/masuk"} variant="secondary" block>
+                  {isAuthed ? "Akun saya" : "Masuk"}
+                </ButtonApp>
+                <ButtonApp href="/studio" block onClick={() => setOpen(false)}>
                   Cari Studio
-                </a>
+                </ButtonApp>
               </div>
             </nav>
           </div>
