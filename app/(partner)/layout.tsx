@@ -5,6 +5,7 @@ import { getPartnerContext } from "@/lib/queries/partner";
 const NAV = [
   { label: "Ringkasan", href: "/partner" },
   { label: "Studio", href: "/partner/studio" },
+  { label: "Foto", href: "/partner/foto" },
   { label: "Paket", href: "/partner/paket" },
   { label: "Booking", href: "/partner/booking" },
 ];

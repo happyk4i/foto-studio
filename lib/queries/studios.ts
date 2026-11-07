@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { SEED_STUDIOS } from "@/lib/seed";
+import { photoUrl } from "@/lib/storage";
 import type { SessionType, Studio } from "@/lib/types";
 
 type StudioRow = {
@@ -91,7 +92,7 @@ export async function listStudios(type?: SessionType): Promise<Studio[]> {
     facilities: facilities
       .filter((f) => f.studio_slug === row.slug)
       .map((f) => f.label),
-    image: row.cover_url ?? "",
+    image: photoUrl(row.cover_url),
     alt: `Studio foto ${row.name} di ${row.city}`,
   }));
 }
@@ -108,20 +109,21 @@ export type StudioDetail = Studio & {
     includes: string[];
     isSelfService: boolean;
   }[];
+  photos: { id: string; src: string; alt: string }[];
 };
 
 export async function getStudioBySlug(slug: string): Promise<StudioDetail | null> {
   if (!hasEnv()) {
     const seed = SEED_STUDIOS.find((s) => s.slug === slug);
     if (!seed) return null;
-    return { ...seed, id: seed.slug, description: null, address: null, packages: [] };
+    return { ...seed, id: seed.slug, description: null, address: null, packages: [], photos: [] };
   }
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("studios")
     .select(
-      "id,slug,name,city,address,description,price_from,session_type,rating_avg,review_count,cover_url,packages(id,name,duration_minutes,price,includes,is_self_service)",
+      "id,slug,name,city,address,description,price_from,session_type,rating_avg,review_count,cover_url,studio_photos(id,url,alt,sort_order),packages(id,name,duration_minutes,price,includes,is_self_service)",
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -141,7 +143,8 @@ export async function getStudioBySlug(slug: string): Promise<StudioDetail | null
       price: number;
       includes: string[] | null;
       is_self_service: boolean;
-    }[];
+      }[];
+    studio_photos: { id: string; url: string; alt: string | null; sort_order: number }[];
   };
 
   return {
@@ -154,10 +157,14 @@ export async function getStudioBySlug(slug: string): Promise<StudioDetail | null
     rating: Number(row.rating_avg),
     reviewCount: row.review_count,
     facilities: [],
-    image: row.cover_url ?? "",
+    image: photoUrl(row.cover_url),
     alt: `Studio foto ${row.name} di ${row.city}`,
     description: row.description,
     address: row.address,
+    photos: (row.studio_photos ?? [])
+      .slice()
+      .sort((a, b) => a.sort_order - b.sort_order)
+      .map((ph) => ({ id: ph.id, src: photoUrl(ph.url), alt: ph.alt ?? `Foto ${row.name}` })),
     packages: (row.packages ?? [])
       .map((p) => ({
         id: p.id,

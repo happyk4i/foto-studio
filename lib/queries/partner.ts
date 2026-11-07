@@ -1,3 +1,4 @@
+import { photoUrl } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 export type PartnerStudio = {
@@ -65,6 +66,23 @@ export async function getPartnerPackages(studioId: string) {
 
   if (error) throw error;
   return data ?? [];
+}
+
+export async function getPartnerPhotos(studioId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("studio_photos")
+    .select("id,url,alt,sort_order")
+    .eq("studio_id", studioId)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    path: row.url,
+    src: photoUrl(row.url),
+    alt: row.alt ?? "",
+  }));
 }
 
 export function summarize(bookings: { status: string; total_price: number }[]) {

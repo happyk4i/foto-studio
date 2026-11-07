@@ -52,6 +52,24 @@ export default async function StudioDetailPage({ params }: Params) {
               )}
             </div>
 
+            {studio.photos.length > 0 && (
+              <ul className="mt-4 grid grid-cols-4 gap-2">
+                {studio.photos.slice(0, 4).map((photo) => (
+                  <li key={photo.id} className="overflow-hidden rounded-lg border border-line bg-surface">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      width={400}
+                      height={300}
+                      loading="lazy"
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <BadgeApp size="sm">{studio.type}</BadgeApp>
               <RatingStars value={studio.rating} count={studio.reviewCount} />

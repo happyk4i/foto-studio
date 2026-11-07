@@ -79,3 +79,36 @@ npx supabase gen types typescript --db-url "<pooler-url>" --schema public \
 
 Bentrok slot ditolak database (`bookings_no_overlap`, kode `23P01`) dan diterjemahkan
 jadi pesan "Jadwal tersebut sudah terisi" oleh `lib/supabase-error.ts`.
+
+## Dashboard partner
+
+Route `/partner` (guard: user login + `profiles.role` = `partner`/`admin`).
+
+| Halaman | Fungsi |
+|---|---|
+| `/partner` | ringkasan: perlu konfirmasi, terkonfirmasi, pendapatan, rating, sesi terdekat |
+| `/partner/studio` | ubah nama, kota, deskripsi, harga mulai, status tayang |
+| `/partner/paket` | tambah / aktif-nonaktifkan / hapus paket |
+| `/partner/booking` | konfirmasi, tandai selesai, batalkan (dengan dialog konfirmasi) |
+
+Semua akses dibatasi RLS berbasis `studios.owner_id = auth.uid()` — partner lain tidak
+bisa membaca maupun mengubah studio yang bukan miliknya (PATCH ke studio lain
+mengembalikan 0 baris, bukan error).
+
+Jadikan akun partner (butuh akses DB):
+
+```bash
+node scripts/sql.mjs scripts/grant-partner.sql   # contoh: akun QA → pemilik Studio Senja
+```
+
+## Foto studio (Storage)
+
+Route `/partner/foto` — unggah, jadikan cover, hapus.
+
+- Bucket `studio-photos` (publik untuk baca). **DB menyimpan path objek**, bukan URL; URL publik dibuat
+  oleh `photoUrl()` di `lib/storage.ts` (nilai lama berbentuk `https://...` tetap jalan).
+- Folder wajib `<studio_id>/…` — API menolak path di luar itu (400), termasuk percobaan traversal.
+- Policy storage: staff boleh unggah/hapus **hanya di folder studio miliknya** (`owns_studio_folder()`);
+  policy `select` untuk staff wajib ada, kalau tidak `storage.remove()` menghapus 0 objek secara diam-diam
+  (file jadi orphan padahal baris DB terhapus).
+- Batas upload di level bucket: 8 MB + JPG/PNG/WebP (`20261107140000_bucket_limits.sql`) — bukan cuma validasi client.
