@@ -6,6 +6,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   "23505": "Data ini sudah ada, coba nilai lain.",
   "23503": "Data terkait tidak ditemukan atau masih dipakai data lain.",
   "23502": "Ada field wajib yang belum diisi.",
+  "23514": "Nilai melebihi batas yang diizinkan.",
   "42501": "Anda tidak punya akses untuk melakukan aksi ini.",
   "22P02": "Format data yang dikirim tidak valid.",
   "23P01": "Jadwal tersebut sudah terisi. Silakan pilih slot lain.",

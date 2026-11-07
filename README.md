@@ -140,3 +140,23 @@ Route `/admin`, guard: `profiles.role = 'admin'` (user login non-admin diarahkan
 - Menurunkan studio ke `draft` langsung menghilangkan dari katalog (detail jadi 404).
 - Menyembunyikan ulasan memicu trigger `refresh_studio_rating`, jadi `rating_avg`/`review_count` ikut turun.
 - Akun demo & password ada di `docs/kredensial-demo.txt` (git-ignored).
+
+## Panel admin (operasional studio)
+
+| Halaman | Isi |
+|---|---|
+| `/admin` | ringkasan: pendapatan bulan ini, total diterima, tagihan belum dibayar, grafik 6 bulan, perlu ditindak, transaksi terbaru |
+| `/admin/booking` | semua booking lintas studio, filter status, ubah status, **catat pembayaran**, tautan invoice |
+| `/admin/transaksi` | daftar uang masuk (metode, tanggal, catatan) + hapus untuk koreksi |
+| `/admin/pendapatan` | rekap per bulan / per studio / per metode + unduh CSV |
+| `/admin/katalog` | ubah data studio, status tayang, kelola paket (tambah/harga/nonaktif/hapus) |
+| `/admin/ulasan` | moderasi ulasan (sembunyikan memicu hitung ulang rating) |
+| `/admin/invoice/[kode]` | invoice siap cetak (`window.print()` → PDF), nomor `INV-<kode tanpa BK->` |
+
+Pembayaran (`20261107190000_payments.sql`):
+
+- `payments` menyimpan satu baris per uang masuk: `amount`, `method` (transfer/qris/tunai/edc), `paid_at`, `note`, `recorded_by`.
+- Status bayar **diturunkan** dari `sum(payments)` vs `bookings.total_price` → `unpaid` / `partial` / `paid`.
+- Kelebihan bayar ditolak trigger `guard_payment_amount` (23514), booking `cancelled` ditolak `guard_payment_status`.
+- RLS: admin kelola semua, customer baca miliknya, partner baca studio miliknya (insert tetap ditolak: 42501).
+- Invoice tidak punya tabel sendiri — nomor diturunkan dari kode booking agar tidak ada dua sumber kebenaran.

@@ -4,7 +4,11 @@ import { getAdminContext } from "@/lib/queries/admin";
 import { createClient } from "@/lib/supabase/server";
 
 const NAV = [
-  { label: "Studio", href: "/admin" },
+  { label: "Ringkasan", href: "/admin" },
+  { label: "Booking", href: "/admin/booking" },
+  { label: "Transaksi", href: "/admin/transaksi" },
+  { label: "Pendapatan", href: "/admin/pendapatan" },
+  { label: "Katalog", href: "/admin/katalog" },
   { label: "Ulasan", href: "/admin/ulasan" },
 ];
 
