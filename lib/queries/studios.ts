@@ -112,6 +112,32 @@ export type StudioDetail = Studio & {
   photos: { id: string; src: string; alt: string }[];
 };
 
+export type StudioReview = {
+  id: string;
+  rating: number;
+  body: string | null;
+  createdAt: string;
+  author: string;
+};
+
+export async function getStudioReviews(studioId: string): Promise<StudioReview[]> {
+  if (!hasEnv()) return [];
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("studio_reviews", { p_studio: studioId });
+  if (error) throw error;
+
+  return ((data ?? []) as { id: string; rating: number; body: string | null; created_at: string; author: string }[]).map(
+    (row) => ({
+      id: row.id,
+      rating: Number(row.rating),
+      body: row.body,
+      createdAt: row.created_at,
+      author: row.author,
+    }),
+  );
+}
+
 export async function getStudioBySlug(slug: string): Promise<StudioDetail | null> {
   if (!hasEnv()) {
     const seed = SEED_STUDIOS.find((s) => s.slug === slug);

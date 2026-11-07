@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BadgeApp } from "@/components/atoms/badge-app";
 import { ButtonApp } from "@/components/atoms/button-app";
+import { ReviewForm } from "@/components/molecules/review-form";
 import { listMyBookings, type BookingRow } from "@/lib/queries/bookings";
 import { rupiah, type BookingStatus } from "@/lib/types";
 
@@ -96,6 +97,14 @@ export default async function AccountPage() {
                   <ButtonApp href={`/studio/${b.studio.slug}`} variant="secondary" size="sm">
                     Lihat studio
                   </ButtonApp>
+                )}
+                {b.status === "completed" && b.studio && !b.review && (
+                  <ReviewForm bookingId={b.id} studioName={b.studio.name} />
+                )}
+                {b.review && (
+                  <p className="text-[12.5px] text-ink-soft" aria-label={`Ulasan ${b.review.rating} dari 5`}>
+                    <span className="text-warning">{"★".repeat(b.review.rating)}</span> sudah diulas
+                  </p>
                 )}
               </div>
             </li>

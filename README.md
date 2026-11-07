@@ -112,3 +112,16 @@ Route `/partner/foto` — unggah, jadikan cover, hapus.
   policy `select` untuk staff wajib ada, kalau tidak `storage.remove()` menghapus 0 objek secara diam-diam
   (file jadi orphan padahal baris DB terhapus).
 - Batas upload di level bucket: 8 MB + JPG/PNG/WebP (`20261107140000_bucket_limits.sql`) — bukan cuma validasi client.
+
+## Ulasan
+
+- Hanya untuk booking berstatus `completed` milik sendiri, sekali per booking (unique `booking_id`),
+  ditegakkan RLS + constraint — API memetakan `23505` jadi 409 "Booking ini sudah diulas".
+- Rating studio (`rating_avg`, `review_count`) **hanya** dihitung trigger `refresh_studio_rating`.
+  Nilai seed lama (4,9 / 128 ulasan) dinolkan di `20261107160000_reviews_public.sql` karena tidak ada
+  baris `reviews` di baliknya.
+- Publik membaca ulasan lewat RPC `studio_reviews(studio_uuid)` yang hanya mengembalikan **nama depan**.
+  Tabel `reviews` dicabut dari `anon` (`20261107170000_review_privacy.sql`) agar `user_id`/`booking_id`
+  tidak ikut terekspos — `profiles` sendiri hanya bisa dibaca pemiliknya.
+- `/akun` memfilter booking dengan `user_id = auth.uid()`: policy partner juga mengizinkan pemilik studio
+  membaca booking studionya, jadi filter eksplisit wajib di halaman customer.
