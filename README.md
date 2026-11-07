@@ -125,3 +125,18 @@ Route `/partner/foto` — unggah, jadikan cover, hapus.
   tidak ikut terekspos — `profiles` sendiri hanya bisa dibaca pemiliknya.
 - `/akun` memfilter booking dengan `user_id = auth.uid()`: policy partner juga mengizinkan pemilik studio
   membaca booking studionya, jadi filter eksplisit wajib di halaman customer.
+
+## Panel admin
+
+Route `/admin`, guard: `profiles.role = 'admin'` (user login non-admin diarahkan ke `/akun`).
+
+| Halaman | Fungsi |
+|---|---|
+| `/admin` | statistik lintas studio + tabel semua studio (owner, rating, status) |
+| `/admin/ulasan` | moderasi 50 ulasan terbaru: sembunyikan/tampilkan |
+
+- Policy admin ada di `20261107180000_admin_policies.sql` (`is_admin()` untuk studios, photos, packages,
+  facilities, bookings, reviews, profiles).
+- Menurunkan studio ke `draft` langsung menghilangkan dari katalog (detail jadi 404).
+- Menyembunyikan ulasan memicu trigger `refresh_studio_rating`, jadi `rating_avg`/`review_count` ikut turun.
+- Akun demo & password ada di `docs/kredensial-demo.txt` (git-ignored).

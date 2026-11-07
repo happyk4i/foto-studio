@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BadgeApp } from "@/components/atoms/badge-app";
 import { ButtonApp } from "@/components/atoms/button-app";
 import { ReviewForm } from "@/components/molecules/review-form";
+import { getMyRole } from "@/lib/queries/admin";
 import { listMyBookings, type BookingRow } from "@/lib/queries/bookings";
 import { rupiah, type BookingStatus } from "@/lib/types";
 
@@ -38,6 +39,7 @@ function formatRange(start: string, end: string) {
 export default async function AccountPage() {
   let bookings: BookingRow[] = [];
   let failed = false;
+  const role = await getMyRole();
 
   try {
     bookings = await listMyBookings();
@@ -54,6 +56,21 @@ export default async function AccountPage() {
         <p className="mt-2 text-[14.5px] text-ink-soft">
           Semua sesi foto yang kamu jadwalkan lewat Studioin.
         </p>
+
+        {(role === "admin" || role === "partner") && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {role === "admin" && (
+              <ButtonApp href="/admin" variant="secondary" size="sm">
+                Panel admin
+              </ButtonApp>
+            )}
+            {role === "partner" && (
+              <ButtonApp href="/partner" variant="secondary" size="sm">
+                Dashboard partner
+              </ButtonApp>
+            )}
+          </div>
+        )}
 
         {failed && (
           <p className="mt-6 rounded-lg border border-warning/40 bg-warning/10 p-4 text-[13.5px] text-ink">
