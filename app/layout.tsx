@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { Providers } from "./providers";
 
 // Self-hosted variable fonts (latin subset) pulled from Google Fonts —
 // keeps the build offline-safe instead of fetching at compile time.
@@ -31,7 +32,7 @@ export default function RootLayout({
   return (
     <html lang="id" className={cn(manrope.variable, fraunces.variable, "font-sans")}>
       <body className="font-sans bg-background text-ink antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
