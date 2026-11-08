@@ -1,9 +1,21 @@
 /** Baca isi folder Google Drive (publik / "siapa pun yang punya tautan") bila API key tersedia. */
 const KEY = import.meta.env.VITE_GOOGLE_API_KEY as string | undefined;
+const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string | undefined;
 
 export const hasDriveKey = Boolean(KEY);
 
 export type DriveFile = { id: string; name: string; thumbnail: string; link: string };
+
+/**
+ * Google membalas HTTP 429 untuk thumbnail Drive yang dimuat langsung dari domain lain
+ * (hotlink protection) — itu sebabnya sebagian thumbnail rusak. Solusi: ambil lewat
+ * Cloudinary image/fetch, yang mengunduh dari sisi server lalu menyimpannya di CDN.
+ */
+export function driveThumb(fileId: string, width = 600): string {
+  const source = `https://drive.google.com/thumbnail?id=${fileId}&sz=w${width}`;
+  if (!CLOUD) return source;
+  return `https://res.cloudinary.com/${CLOUD}/image/fetch/f_auto,q_auto,w_${width}/${encodeURIComponent(source)}`;
+}
 
 /** Ambil folder id dari tautan Drive: /folders/<id>, ?id=<id>, atau id mentah. */
 export function folderIdFromUrl(url: string): string {
@@ -47,7 +59,7 @@ export async function driveList(folderId: string): Promise<{ files: DriveFile[];
       files: (data.files ?? []).map((file) => ({
         id: file.id,
         name: file.name,
-        thumbnail: (file.thumbnailLink ?? "").replace(/=s\d+$/, "=s600"),
+        thumbnail: driveThumb(file.id, 600),
         link: file.webViewLink ?? `https://drive.google.com/file/d/${file.id}/view`,
       })),
     };

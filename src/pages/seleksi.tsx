@@ -305,6 +305,13 @@ function Gallery({
                           src={file.thumbnail}
                           alt={file.name}
                           loading="lazy"
+                          referrerPolicy="no-referrer"
+                          onError={(event) => {
+                            const img = event.currentTarget;
+                            if (img.dataset.retry) return;
+                            img.dataset.retry = "1";
+                            img.src = `https://drive.google.com/thumbnail?id=${file.id}&sz=w600`;
+                          }}
                           className="aspect-square w-full object-cover"
                         />
                       ) : (
