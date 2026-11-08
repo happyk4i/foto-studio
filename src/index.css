@@ -51,8 +51,6 @@
 
   /* Gradasi: biru → hijau, sesuai dua warna di logo. */
   --gradient-brand: linear-gradient(120deg, #00305f 0%, #004898 42%, #007a32 100%);
-  --gradient-brand-reverse: linear-gradient(120deg, #007a32 0%, #004898 58%, #00305f 100%);
-  --gradient-soft: linear-gradient(135deg, rgba(0, 72, 152, 0.1) 0%, rgba(0, 122, 50, 0.12) 100%);
   --gradient-hero: radial-gradient(circle at 18% 12%, rgba(0, 72, 152, 0.14), transparent 58%),
     radial-gradient(circle at 88% 36%, rgba(0, 122, 50, 0.14), transparent 52%);
   --gradient-line: linear-gradient(90deg, transparent, rgba(0, 72, 152, 0.3), rgba(0, 122, 50, 0.3), transparent);
@@ -122,12 +120,6 @@
   .bg-brand-gradient {
     background-image: var(--gradient-brand);
   }
-  .bg-brand-gradient-reverse {
-    background-image: var(--gradient-brand-reverse);
-  }
-  .bg-brand-soft {
-    background-image: var(--gradient-soft);
-  }
   .bg-hero-glow {
     background-image: var(--gradient-hero);
   }
@@ -136,9 +128,6 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-  .border-gradient {
-    border-image: var(--gradient-brand) 1;
   }
   .rule-gradient {
     height: 1px;

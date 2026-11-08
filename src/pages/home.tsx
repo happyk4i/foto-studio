@@ -119,10 +119,10 @@ export function HomePage() {
         <div className="wrap">
           <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-primary">Layanan</p>
           <h2 id="layanan" className="mt-2 font-serif text-[clamp(1.7rem,3.4vw,2.6rem)] font-normal leading-[1.1] text-ink">
-            Empat alasan orang datang ke studio.
+            Layanan yang bisa Anda pesan.
           </h2>
 
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {services.map((service) => (
               <li key={service.slug} className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
                 <img
@@ -149,13 +149,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Galeri */}
-      <section className="section" aria-labelledby="galeri-title">
+      {/* Portofolio */}
+      <section className="section" aria-labelledby="portofolio-title">
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-primary">Portofolio</p>
-              <h2 id="galeri-title" className="mt-2 font-serif text-[clamp(1.7rem,3.4vw,2.6rem)] font-normal leading-[1.1] text-ink">
+              <h2 id="portofolio-title" className="mt-2 font-serif text-[clamp(1.7rem,3.4vw,2.6rem)] font-normal leading-[1.1] text-ink">
                 Hasil kerja, bukan janji.
               </h2>
             </div>

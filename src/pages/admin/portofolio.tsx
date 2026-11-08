@@ -125,7 +125,7 @@ export function AdminPortofolio() {
             <li key={photo.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface">
               <img
                 src={deliver(photo.url, 500)}
-                alt={photo.alt ?? "Foto galeri"}
+                alt={photo.alt ?? "Foto portofolio"}
                 loading="lazy"
                 className="aspect-square w-full object-cover"
               />

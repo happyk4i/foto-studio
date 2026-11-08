@@ -1,7 +1,7 @@
 # Mutu Studio
 
 Situs + panel admin untuk **satu studio foto milik sendiri** (bukan marketplace):
-prewedding, wisuda, keluarga, dan foto produk. Semua data di Supabase, diakses dari browser,
+prewedding, wisuda, dan sesi keluarga. Semua data di Supabase, diakses dari browser,
 pengaman utamanya **RLS di Postgres**.
 
 ## Stack
@@ -148,7 +148,7 @@ Rekap transaksi bisa diunduh sebagai CSV di `/admin/transaksi` (kolom status & a
 
 ## Seleksi foto klien
 
-Admin membuat galeri di `/admin/seleksi`: tempel tautan folder Google Drive, atur PIN, kuota
+Admin membuat galeri di `/admin/seleksi`: tempel tautan folder Google Drive, atur PIN, batas unduh
 pilihan, dan masa berlaku. Klien membuka `/seleksi/<kode>` lalu memasukkan PIN.
 
 - Folder Drive dibagikan "siapa pun yang punya tautan · hanya lihat"; aplikasi tidak pernah
