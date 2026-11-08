@@ -18,6 +18,8 @@ import { AdminPaket } from "@/pages/admin/paket";
 import { AdminGaleri } from "@/pages/admin/galeri";
 import { AdminPengaturan } from "@/pages/admin/pengaturan";
 import { AdminInvoice } from "@/pages/admin/invoice";
+import { AdminSeleksi } from "@/pages/admin/seleksi";
+import { SeleksiPage } from "@/pages/seleksi";
 import { NotFoundPage } from "@/pages/not-found";
 
 export function App() {
@@ -34,6 +36,7 @@ export function App() {
       </Route>
 
       <Route path="/masuk" element={<MasukPage />} />
+      <Route path="/seleksi/:kode" element={<SeleksiPage />} />
 
       <Route path="/admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboard />} />
@@ -43,6 +46,7 @@ export function App() {
         <Route path="pendapatan" element={<AdminPendapatan />} />
         <Route path="paket" element={<AdminPaket />} />
         <Route path="galeri" element={<AdminGaleri />} />
+        <Route path="seleksi" element={<AdminSeleksi />} />
         <Route path="pengaturan" element={<AdminPengaturan />} />
         <Route path="invoice/:kode" element={<AdminInvoice />} />
       </Route>

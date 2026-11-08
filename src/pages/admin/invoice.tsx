@@ -86,10 +86,28 @@ export function AdminInvoice() {
               </tr>
             ))}
             <tr>
-              <td colSpan={3} className="pt-3 text-right font-bold text-ink">
+              <td colSpan={3} className="pt-3 text-right text-ink-soft">
+                Subtotal
+              </td>
+              <td className="pt-3 text-right text-ink">{rupiah(booking.subtotal)}</td>
+            </tr>
+            {booking.discount_amount > 0 && (
+              <tr>
+                <td colSpan={3} className="text-right text-success">
+                  Diskon
+                  {booking.discount_kind === "percent" ? ` ${booking.discount_value}%` : ""}
+                  {booking.discount_note ? ` · ${booking.discount_note}` : ""}
+                </td>
+                <td className="text-right font-semibold text-success">
+                  −{rupiah(booking.discount_amount)}
+                </td>
+              </tr>
+            )}
+            <tr>
+              <td colSpan={3} className="pt-1 text-right font-bold text-ink">
                 Total
               </td>
-              <td className="pt-3 text-right font-extrabold text-ink">{rupiah(booking.total_price)}</td>
+              <td className="pt-1 text-right font-extrabold text-ink">{rupiah(booking.total_price)}</td>
             </tr>
             <tr>
               <td colSpan={3} className="text-right text-ink-soft">

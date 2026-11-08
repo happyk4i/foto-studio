@@ -47,6 +47,11 @@ export type Booking = {
   items: BookingItem[];
   start_at: string;
   end_at: string;
+  subtotal: number;
+  discount_kind: "percent" | "amount" | null;
+  discount_value: number;
+  discount_amount: number;
+  discount_note: string | null;
   total_price: number;
   status: BookingStatus;
   notes: string | null;
@@ -60,6 +65,34 @@ export type Payment = {
   method: "transfer" | "qris" | "tunai" | "edc";
   paid_at: string;
   note: string | null;
+  status: "valid" | "failed";
+  failed_reason: string | null;
+  voided_at: string | null;
+};
+
+export type ClientGallery = {
+  id: string;
+  code: string;
+  title: string;
+  drive_url: string;
+  drive_folder_id: string;
+  quota: number;
+  expires_on: string | null;
+  is_open: boolean;
+  booking_id: string | null;
+  created_at: string;
+};
+
+export type GalleryPick = { file_id: string; file_name: string | null; note: string | null };
+
+export type GallerySession = {
+  code: string;
+  title: string;
+  drive_folder_id: string;
+  quota: number;
+  expires_on: string | null;
+  is_open: boolean;
+  picks: GalleryPick[];
 };
 
 export type BookingStatusResult = {
@@ -70,6 +103,8 @@ export type BookingStatusResult = {
   start_at: string;
   end_at: string;
   status: BookingStatus;
+  subtotal: number;
+  discount_amount: number;
   total_price: number;
   paid: number;
 };

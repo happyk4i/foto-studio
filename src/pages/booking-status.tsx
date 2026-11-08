@@ -104,6 +104,18 @@ export function BookingStatusPage() {
                     <span className="font-semibold text-ink">{rupiah(item.price * item.qty)}</span>
                   </li>
                 ))}
+                {data.discount_amount > 0 && (
+                  <>
+                    <li className="flex justify-between gap-3 py-2">
+                      <span className="text-ink-soft">Subtotal</span>
+                      <span className="text-ink">{rupiah(data.subtotal)}</span>
+                    </li>
+                    <li className="flex justify-between gap-3 py-2">
+                      <span className="text-success">Diskon</span>
+                      <span className="font-semibold text-success">−{rupiah(data.discount_amount)}</span>
+                    </li>
+                  </>
+                )}
                 <li className="flex justify-between gap-3 py-2">
                   <span className="text-ink-soft">Total</span>
                   <span className="font-extrabold text-ink">{rupiah(data.total_price)}</span>

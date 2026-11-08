@@ -4,7 +4,9 @@ import type {
   Booking,
   BookingStatus,
   BookingStatusResult,
+  ClientGallery,
   GalleryItem,
+  GallerySession,
   Package,
   Payment,
   Service,
@@ -110,7 +112,7 @@ export async function createBooking(input: CreateBookingInput) {
       items: input.items,
       start_at: input.startAt,
       end_at: input.endAt,
-      total_price: input.totalPrice,
+      subtotal: input.totalPrice,
       notes: input.notes?.trim() || null,
     });
 
@@ -175,8 +177,27 @@ export async function addPayment(input: {
   if (error) fail(error);
 }
 
-export async function removePayment(id: string) {
-  const { error } = await supabase.from("payments").delete().eq("id", id);
+// Transaksi tidak dihapus (audit). Yang gagal ditandai, tidak dihitung pendapatan.
+export async function markPaymentFailed(id: string, reason: string) {
+  const { error } = await supabase
+    .from("payments")
+    .update({ status: "failed", failed_reason: reason.trim() || "Gagal", voided_at: new Date().toISOString() })
+    .eq("id", id);
+  if (error) fail(error);
+}
+
+export async function setBookingDiscount(
+  id: string,
+  discount: { kind: "percent" | "amount" | null; value: number; note?: string },
+) {
+  const { error } = await supabase
+    .from("bookings")
+    .update({
+      discount_kind: discount.kind,
+      discount_value: discount.kind ? Math.max(0, Math.round(discount.value)) : 0,
+      discount_note: discount.kind ? discount.note?.trim() || null : null,
+    })
+    .eq("id", id);
   if (error) fail(error);
 }
 
@@ -271,4 +292,91 @@ export async function listBlackouts() {
   const { data, error } = await supabase.from("blackouts").select("*").order("start_at");
   if (error) fail(error);
   return data ?? [];
+}
+
+/* ── Galeri seleksi klien ─────────────────────────────────────────────────── */
+
+export async function adminGalleries(): Promise<ClientGallery[]> {
+  const { data, error } = await supabase
+    .from("client_galleries")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) fail(error);
+  return (data ?? []) as ClientGallery[];
+}
+
+export async function galleryPicks(galleryId: string) {
+  const { data, error } = await supabase
+    .from("client_selections")
+    .select("id,file_id,file_name,note,created_at")
+    .eq("gallery_id", galleryId)
+    .order("created_at");
+  if (error) fail(error);
+  return data ?? [];
+}
+
+export async function saveGallery(input: {
+  id?: string | null;
+  title: string;
+  driveUrl: string;
+  folderId: string;
+  pin?: string;
+  quota: number;
+  expiresOn?: string | null;
+  isOpen: boolean;
+  bookingCode?: string;
+}) {
+  const { data, error } = await supabase.rpc("admin_gallery_save", {
+    p_id: input.id ?? null,
+    p_title: input.title,
+    p_drive_url: input.driveUrl,
+    p_drive_folder_id: input.folderId,
+    p_pin: input.pin ?? null,
+    p_quota: input.quota,
+    p_expires_on: input.expiresOn || null,
+    p_is_open: input.isOpen,
+    p_booking_code: input.bookingCode || null,
+  });
+  if (error) fail(error);
+  return data as string;
+}
+
+export async function deleteGallery(id: string) {
+  const { error } = await supabase.from("client_galleries").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function openGallery(code: string, pin: string): Promise<GallerySession | null> {
+  const { data, error } = await supabase.rpc("gallery_open", { p_code: code, p_pin: pin });
+  if (error) fail(error);
+  const rows = (data ?? []) as GallerySession[];
+  return rows[0] ?? null;
+}
+
+export async function pickPhoto(
+  code: string,
+  pin: string,
+  fileId: string,
+  fileName: string,
+  note?: string,
+): Promise<number> {
+  const { data, error } = await supabase.rpc("gallery_pick", {
+    p_code: code,
+    p_pin: pin,
+    p_file_id: fileId,
+    p_file_name: fileName,
+    p_note: note ?? null,
+  });
+  if (error) fail(error);
+  return data as number;
+}
+
+export async function unpickPhoto(code: string, pin: string, fileId: string): Promise<number> {
+  const { data, error } = await supabase.rpc("gallery_unpick", {
+    p_code: code,
+    p_pin: pin,
+    p_file_id: fileId,
+  });
+  if (error) fail(error);
+  return data as number;
 }

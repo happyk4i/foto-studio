@@ -97,6 +97,37 @@ Publik: `/`, `/galeri`, `/paket`, `/booking`, `/booking/<kode>`, `/tentang`, `/k
 Admin: `/admin` (ringkasan), `/admin/booking`, `/admin/jadwal`, `/admin/transaksi`,
 `/admin/pendapatan`, `/admin/paket`, `/admin/galeri`, `/admin/pengaturan`, `/admin/invoice/<kode>`.
 
+## Diskon
+
+Admin memberi diskon per booking (persen atau nominal) di `/admin/booking`. Yang disimpan
+adalah permintaannya (`discount_kind`, `discount_value`); **potongan dan total dihitung trigger
+DB** (`apply_booking_discount`), jadi klien tidak bisa mengarang total. Invoice dan halaman
+status menampilkan subtotal, diskon, lalu total.
+
+## Transaksi tidak bisa dihapus
+
+`payments` punya `status` (`valid`/`failed`). Yang gagal **tetap tersimpan** (alasan + waktu
+void) tetapi tidak dihitung sebagai pendapatan. Delete diblokir dua lapis:
+
+- policy RLS hanya `select/insert/update` (tidak ada `delete`);
+- trigger `payments_no_delete` melempar `23514` bila ada jalur lain (service_role, cascade).
+
+Rekap transaksi bisa diunduh sebagai CSV di `/admin/transaksi` (kolom status & alasan gagal ikut).
+
+## Seleksi foto klien
+
+Admin membuat galeri di `/admin/seleksi`: tempel tautan folder Google Drive, atur PIN, kuota
+pilihan, dan masa berlaku. Klien membuka `/seleksi/<kode>` lalu memasukkan PIN.
+
+- Folder Drive dibagikan "siapa pun yang punya tautan · hanya lihat"; aplikasi tidak pernah
+  mengunggah atau mengunduh foto.
+- Semua baca/tulis klien lewat RPC `security definer` (`gallery_open`, `gallery_pick`,
+  `gallery_unpick`); PIN dicocokkan dengan `crypt()` di DB, tabelnya tidak bisa dibaca anon.
+- Kuota ditegakkan di DB (`23514 Kuota pilihan sudah penuh`), bukan hanya menonaktifkan tombol.
+- Dengan `VITE_GOOGLE_API_KEY` (Google Cloud → Drive API, gratis) klien memilih lewat thumbnail;
+  tanpa key, halaman menampilkan folder Drive mode lihat saja + input nama file.
+- Admin melihat dan menyalin daftar nama file yang dipilih klien.
+
 ## Catatan teknis
 
 - Font di-host sendiri (`src/assets/fonts/*.woff2`) — build tidak butuh jaringan.

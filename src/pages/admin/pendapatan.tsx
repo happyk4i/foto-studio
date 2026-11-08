@@ -35,8 +35,9 @@ export function AdminPendapatan() {
         <div>
           <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Pendapatan</h1>
           <p className="mt-1 text-[14px] text-ink-soft">
-            {payments.length} transaksi · diterima {rupiah(stats.received)} · belum dibayar{" "}
-            {rupiah(stats.outstanding)}
+            {payments.filter((item) => item.status === "valid").length} transaksi sah · diterima{" "}
+            {rupiah(stats.received)} · belum dibayar {rupiah(stats.outstanding)}
+            {stats.failed > 0 ? ` · ${rupiah(stats.failed)} gagal (tidak dihitung)` : ""}
           </p>
         </div>
         <Button size="sm" variant="secondary" onClick={downloadCsv}>

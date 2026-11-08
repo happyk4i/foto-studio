@@ -31,14 +31,27 @@ export const useBlackouts = () =>
 
 /** Ringkasan uang: total tagihan, diterima, sisa, per bulan, per metode. */
 export function summarize(
-  bookings: { total_price: number; status: string; start_at: string; service_slug: string; id: string }[],
-  payments: { amount: number; paid_at: string; method: string; booking_id: string }[],
+  bookings: {
+    total_price: number;
+    subtotal?: number;
+    discount_amount?: number;
+    status: string;
+    start_at: string;
+    service_slug: string;
+    id: string;
+  }[],
+  payments: { amount: number; paid_at: string; method: string; booking_id: string; status?: string }[],
 ) {
   const live = bookings.filter((b) => b.status !== "cancelled");
+  // Transaksi yang ditandai gagal tidak dihitung sebagai pendapatan.
+  const valid = payments.filter((p) => (p.status ?? "valid") === "valid");
   const billed = live.reduce((sum, b) => sum + b.total_price, 0);
-  const received = payments.reduce((sum, p) => sum + p.amount, 0);
+  const gross = live.reduce((sum, b) => sum + (b.subtotal ?? b.total_price), 0);
+  const discount = live.reduce((sum, b) => sum + (b.discount_amount ?? 0), 0);
+  const received = valid.reduce((sum, p) => sum + p.amount, 0);
+  const failed = payments.filter((p) => p.status === "failed").reduce((sum, p) => sum + p.amount, 0);
   const paidByBooking = new Map<string, number>();
-  for (const payment of payments) {
+  for (const payment of valid) {
     paidByBooking.set(payment.booking_id, (paidByBooking.get(payment.booking_id) ?? 0) + payment.amount);
   }
 
@@ -50,14 +63,14 @@ export function summarize(
     months.push({
       key,
       label: new Intl.DateTimeFormat("id-ID", { month: "short", year: "2-digit" }).format(date),
-      amount: payments
+      amount: valid
         .filter((p) => p.paid_at.slice(0, 7) === key)
         .reduce((sum, p) => sum + p.amount, 0),
     });
   }
 
   const methods = new Map<string, number>();
-  for (const payment of payments) {
+  for (const payment of valid) {
     methods.set(payment.method, (methods.get(payment.method) ?? 0) + payment.amount);
   }
 
@@ -70,6 +83,9 @@ export function summarize(
 
   return {
     billed,
+    gross,
+    discount,
+    failed,
     received,
     outstanding: Math.max(0, billed - received),
     months,
