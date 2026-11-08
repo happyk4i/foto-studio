@@ -409,7 +409,7 @@ export function BookingPage() {
         </form>
 
         <aside className="order-1 lg:order-2 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(71,37,25,0.08)]">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(0,48,95,0.10)]">
             <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Ringkasan</p>
             <dl className="mt-3 space-y-2 text-[13.5px]">
               <div className="flex justify-between gap-3">

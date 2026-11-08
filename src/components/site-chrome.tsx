@@ -13,10 +13,10 @@ const NAV = [
 export function Wordmark() {
   return (
     <Link to="/" className="flex items-center gap-2.5" aria-label="Mutu Studio — beranda">
-      <span className="grid size-8 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-on-primary">
-        M
+      <img src="/logo-mark.png" alt="" width={36} height={33} className="size-9 object-contain" />
+      <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">
+        Mutu <span className="text-accent">Studio</span>
       </span>
-      <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">Mutu Studio</span>
     </Link>
   );
 }
@@ -57,7 +57,7 @@ export function SiteHeader({ phone }: { phone: string }) {
           </a>
           <Link
             to="/booking"
-            className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-[13px] font-bold text-on-primary hover:bg-primary-hover"
+            className="inline-flex min-h-10 items-center rounded-full bg-brand-gradient px-4 text-[13px] font-bold text-on-primary shadow-[0_6px_18px_rgba(0,72,152,0.18)]"
           >
             Booking
           </Link>
@@ -95,9 +95,14 @@ export function SiteHeader({ phone }: { phone: string }) {
   );
 }
 
-export function SiteFooter({ studio }: { studio: { name: string; city: string; phone: string; address: string } }) {
+export function SiteFooter({
+  studio,
+}: {
+  studio: { name: string; city: string; phone: string; address: string };
+}) {
   return (
-    <footer className="mt-16 border-t border-line bg-surface">
+    <footer className="mt-16 bg-surface">
+      <div className="rule-gradient" />
       <div className="wrap grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
           <Wordmark />
@@ -137,7 +142,9 @@ export function SiteFooter({ studio }: { studio: { name: string; city: string; p
 
       <div className="border-t border-line">
         <div className="wrap flex flex-wrap items-center justify-between gap-2 py-4 text-[12px] text-ink-soft">
-          <p>© {new Date().getFullYear()} {studio.name}. Semua hak cipta dilindungi.</p>
+          <p>
+            © {new Date().getFullYear()} {studio.name}. Semua hak cipta dilindungi.
+          </p>
           <Link to="/masuk" className="hover:text-ink">
             Masuk admin
           </Link>

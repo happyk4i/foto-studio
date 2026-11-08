@@ -54,7 +54,7 @@ export function PaketPage() {
                 {item.service_slug}
               </p>
               <h2 className="mt-1 text-[16px] font-bold text-ink">{item.name}</h2>
-              <p className="mt-2 text-[21px] font-extrabold tracking-[-0.02em] text-primary">
+              <p className="mt-2 text-[21px] font-extrabold tracking-[-0.02em] text-gradient">
                 {rupiah(item.price)}
               </p>
               <p className="text-[12.5px] text-ink-soft">{item.duration_minutes} menit</p>

@@ -41,10 +41,10 @@ export function MasukPage() {
     <div className="grid min-h-dvh place-items-center px-5">
       <div className="w-full max-w-[380px]">
         <div className="mb-6 flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-full bg-primary text-[14px] font-extrabold text-on-primary">
-            M
+          <img src="/logo-mark.png" alt="Mutu Studio" width={40} height={37} className="size-10 object-contain" />
+          <span className="text-[16px] font-extrabold tracking-[-0.02em] text-ink">
+            Mutu <span className="text-accent">Studio</span>
           </span>
-          <span className="text-[16px] font-extrabold tracking-[-0.02em] text-ink">Mutu Studio</span>
         </div>
 
         <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Masuk admin</h1>

@@ -10,6 +10,7 @@ pengaman utamanya **RLS di Postgres**.
 | --- | --- |
 | Frontend | Vite 7 + React 19 + React Router 7 |
 | Styling | Tailwind v4 (`@tailwindcss/vite`), token 3 lapis di `src/index.css` |
+| Identitas | Logo `public/logo.png` + `logo-mark.png` (dari logo studio); palet biru `#004898` & hijau `#007A32` |
 | Data | `@supabase/supabase-js` (publishable key) + TanStack Query |
 | Auth | Supabase Auth email+password, khusus admin (`admin_users`) |
 | Deploy | Static (Vercel/Netlify/Cloudflare Pages) + fallback SPA |
@@ -134,6 +135,24 @@ pilihan, dan masa berlaku. Klien membuka `/seleksi/<kode>` lalu memasukkan PIN.
   mendapat tautan **Unduh** per foto; bila folder tidak publik / key kosong, halaman memakai
   tampilan folder Drive + input nama file. Batasi API key ke HTTP referrer domain studio.
 - Admin melihat dan menyalin daftar nama file yang dipilih klien.
+
+## Palet & gradasi
+
+Diambil langsung dari logo studio (`public/logo-mark.png`):
+
+| Token | Nilai | Dipakai untuk |
+| --- | --- | --- |
+| `--color-primary` | `#004898` | tombol, tautan, harga, aksen utama |
+| `--color-accent` | `#007a32` | kata kedua wordmark, aksen sekunder, centang |
+| `--color-ink` / `ink-soft` | `#101619` / `#56656c` | teks utama / teks sekunder |
+| `--color-background` | `#f5f7f6` | latar halaman (putih kehijauan tipis) |
+| `--color-line` | `#d9e3e0` | garis pemisah |
+| `--color-error` / `warning` | `#a62839` / `#7f530f` | digelapkan agar ≥4.5:1 di atas badge tint 12% |
+
+Gradasi (utility di `src/index.css`): `.bg-brand-gradient` (biru tua → biru → hijau, 120°),
+`.bg-hero-glow` (aura radial biru/hijau di hero), `.bg-brand-soft`, `.text-gradient` (teks
+gradasi), `.rule-gradient` (garis pemisah gradasi). Semua teks putih di atas gradasi sudah
+diukur: 13.2:1 di ujung biru tua, 5.5:1 di ujung hijau.
 
 ## Catatan teknis
 

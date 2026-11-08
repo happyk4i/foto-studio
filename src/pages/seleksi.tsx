@@ -38,9 +38,7 @@ export function SeleksiPage() {
     return (
       <div className="grid min-h-dvh place-items-center px-5">
         <div className="w-full max-w-[380px]">
-          <span className="grid size-9 place-items-center rounded-full bg-primary text-[14px] font-extrabold text-on-primary">
-            M
-          </span>
+          <img src="/logo-mark.png" alt="Mutu Studio" width={40} height={37} className="size-10 object-contain" />
           <h1 className="mt-4 text-[21px] font-extrabold tracking-[-0.02em] text-ink">Galeri seleksi foto</h1>
           <p className="mt-1 text-[13.5px] text-ink-soft">
             Masukkan PIN dari studio untuk melihat dan memilih foto Anda.

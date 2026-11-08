@@ -83,10 +83,10 @@ export function AdminLayout() {
         <div className="wrap flex h-16 items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <a href="/" className="flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-on-primary">
-                M
+              <img src="/logo-mark.png" alt="" width={32} height={30} className="size-8 object-contain" />
+              <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">
+                Mutu <span className="text-accent">Studio</span>
               </span>
-              <span className="text-[15px] font-extrabold tracking-[-0.02em] text-ink">Mutu Studio</span>
             </a>
             <span className="rounded-full border border-ink/20 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.06em] text-ink">
               Admin

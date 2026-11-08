@@ -9,7 +9,7 @@ const button = cva(
     variants: {
       variant: {
         primary:
-          "bg-primary text-on-primary shadow-[0_8px_24px_rgba(71,37,25,0.10)] hover:bg-primary-hover",
+          "bg-brand-gradient text-on-primary shadow-[0_8px_24px_rgba(0,72,152,0.18)] hover:brightness-110",
         secondary: "border border-line bg-surface text-ink hover:border-primary/40 hover:text-primary",
         ghost: "text-ink-soft hover:bg-surface-muted hover:text-ink",
         link: "text-primary underline-offset-4 hover:underline",

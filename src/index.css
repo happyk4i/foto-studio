@@ -15,31 +15,47 @@
 }
 
 /* ── Token: primitive → semantic → @theme (Tailwind v4) ────────────────── */
+/* Palet diambil dari logo Mutu Studio: biru #004898, hijau #007A32, hitam, putih. */
 :root {
-  --primitive-terracotta-600: #a85032;
-  --primitive-terracotta-700: #8f4028;
-  --primitive-cream-50: #f8f4ef;
+  --primitive-blue-900: #00305f;
+  --primitive-blue-800: #003b7d;
+  --primitive-blue-700: #004898;
+  --primitive-blue-600: #0a58ad;
+  --primitive-green-800: #00622a;
+  --primitive-green-700: #007a32;
+  --primitive-green-600: #0a8c3c;
   --primitive-white: #ffffff;
-  --primitive-brown-900: #292624;
-  --primitive-slate-600: #62666b;
-  --primitive-blush-100: #f2e8e2;
-  --primitive-border: #e7d8d0;
-  --primitive-success: #2e8b60;
-  --primitive-warning: #c98245;
-  --primitive-error: #d9485f;
+  --primitive-black-900: #101619;
+  --primitive-slate-600: #56656c;
+  --primitive-mist-50: #f5f7f6;
+  --primitive-mist-100: #e9f0ee;
+  --primitive-border: #d9e3e0;
+  /* Digelapkan agar tetap ≥4.5:1 di atas tint 12% pada badge. */
+  --primitive-warning: #7f530f;
+  --primitive-error: #a62839;
 
-  --color-primary: var(--primitive-terracotta-600);
-  --color-primary-hover: var(--primitive-terracotta-700);
-  --color-on-primary: #fff9f4;
-  --color-background: var(--primitive-cream-50);
+  --color-primary: var(--primitive-blue-700);
+  --color-primary-hover: var(--primitive-blue-800);
+  --color-accent: var(--primitive-green-700);
+  --color-accent-hover: var(--primitive-green-800);
+  --color-on-primary: var(--primitive-white);
+  --color-background: var(--primitive-mist-50);
   --color-surface: var(--primitive-white);
-  --color-surface-muted: var(--primitive-blush-100);
-  --color-ink: var(--primitive-brown-900);
+  --color-surface-muted: var(--primitive-mist-100);
+  --color-ink: var(--primitive-black-900);
   --color-ink-soft: var(--primitive-slate-600);
   --color-line: var(--primitive-border);
-  --color-success: var(--primitive-success);
+  --color-success: #056b2e;
   --color-warning: var(--primitive-warning);
   --color-error: var(--primitive-error);
+
+  /* Gradasi: biru → hijau, sesuai dua warna di logo. */
+  --gradient-brand: linear-gradient(120deg, #00305f 0%, #004898 42%, #007a32 100%);
+  --gradient-brand-reverse: linear-gradient(120deg, #007a32 0%, #004898 58%, #00305f 100%);
+  --gradient-soft: linear-gradient(135deg, rgba(0, 72, 152, 0.1) 0%, rgba(0, 122, 50, 0.12) 100%);
+  --gradient-hero: radial-gradient(circle at 18% 12%, rgba(0, 72, 152, 0.14), transparent 58%),
+    radial-gradient(circle at 88% 36%, rgba(0, 122, 50, 0.14), transparent 52%);
+  --gradient-line: linear-gradient(90deg, transparent, rgba(0, 72, 152, 0.3), rgba(0, 122, 50, 0.3), transparent);
 }
 
 @theme inline {
@@ -48,6 +64,8 @@
 
   --color-primary: var(--color-primary);
   --color-primary-hover: var(--color-primary-hover);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
   --color-on-primary: var(--color-on-primary);
   --color-background: var(--color-background);
   --color-surface: var(--color-surface);
@@ -100,6 +118,33 @@
       padding-block: 80px;
     }
   }
+  /* ── Gradasi brand ───────────────────────────────────────────────────── */
+  .bg-brand-gradient {
+    background-image: var(--gradient-brand);
+  }
+  .bg-brand-gradient-reverse {
+    background-image: var(--gradient-brand-reverse);
+  }
+  .bg-brand-soft {
+    background-image: var(--gradient-soft);
+  }
+  .bg-hero-glow {
+    background-image: var(--gradient-hero);
+  }
+  .text-gradient {
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .border-gradient {
+    border-image: var(--gradient-brand) 1;
+  }
+  .rule-gradient {
+    height: 1px;
+    background-image: var(--gradient-line);
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }

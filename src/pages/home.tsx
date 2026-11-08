@@ -65,12 +65,12 @@ export function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="section">
+      <section className="section bg-hero-glow">
         <div className="wrap grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
           <div>
             <Badge intent="primary">Studio foto di {settings.city}</Badge>
             <h1 className="mt-4 text-[clamp(2.4rem,5.4vw,3.9rem)] font-extrabold leading-[1.04] tracking-[-0.035em] text-ink">
-              Momen yang layak difoto dengan <span className="text-primary">serius</span>.
+              Momen yang layak difoto dengan <span className="text-gradient">serius</span>.
             </h1>
             <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-ink-soft">
               {settings.tagline}. Prewedding, wisuda, keluarga, dan foto produk — dengan jadwal yang
@@ -106,7 +106,7 @@ export function HomePage() {
                 className="aspect-[4/3] w-full object-cover"
               />
             </div>
-            <div className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface p-3 shadow-[0_8px_24px_rgba(71,37,25,0.10)] sm:absolute sm:-bottom-5 sm:left-4 sm:mt-0">
+            <div className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface p-3 shadow-[0_8px_24px_rgba(0,48,95,0.12)] sm:absolute sm:-bottom-5 sm:left-4 sm:mt-0">
               <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Jam buka</p>
               <p className="text-[13px] font-bold text-ink">Senin–Sabtu · 10.00–20.00</p>
             </div>
@@ -196,7 +196,7 @@ export function HomePage() {
                   {item.service_slug}
                 </p>
                 <h3 className="mt-1 text-[15.5px] font-bold text-ink">{item.name}</h3>
-                <p className="mt-2 text-[20px] font-extrabold tracking-[-0.02em] text-primary">
+                <p className="mt-2 text-[20px] font-extrabold tracking-[-0.02em] text-gradient">
                   {rupiah(item.price)}
                 </p>
                 <p className="text-[12.5px] text-ink-soft">{item.duration_minutes} menit</p>
@@ -292,7 +292,7 @@ export function HomePage() {
       {/* CTA */}
       <section className="section border-t border-line">
         <div className="wrap">
-          <div className="rounded-[var(--radius-lg)] bg-primary px-6 py-10 text-center sm:px-10">
+          <div className="rounded-[var(--radius-lg)] bg-brand-gradient px-6 py-10 text-center shadow-[0_16px_40px_rgba(0,72,152,0.18)] sm:px-10">
             <h2 className="font-serif text-[clamp(1.6rem,3.2vw,2.4rem)] font-normal leading-[1.15] text-on-primary">
               Sudah tahu momen apa yang ingin diabadikan?
             </h2>
@@ -303,7 +303,7 @@ export function HomePage() {
               <Button
                 to="/booking"
                 size="lg"
-                className="bg-on-primary text-primary hover:bg-on-primary/90"
+                className="bg-surface text-primary hover:bg-surface/90"
               >
                 Booking sekarang
               </Button>
