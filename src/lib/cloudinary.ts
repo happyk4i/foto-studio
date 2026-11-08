@@ -2,8 +2,9 @@
 const CLOUD = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME as string | undefined;
 const PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET as string | undefined;
 
-export const hasCloudinary = Boolean(CLOUD && PRESET);
 export const cloudName = CLOUD ?? "";
+export const hasPreset = Boolean(PRESET);
+export const hasCloudinary = Boolean(CLOUD && PRESET);
 
 export async function uploadImage(file: File): Promise<string> {
   if (!CLOUD || !PRESET) {

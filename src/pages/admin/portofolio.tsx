@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useGallery, useServices } from "@/hooks/use-admin";
-import { deliver, hasCloudinary, uploadImage } from "@/lib/cloudinary";
+import { cloudName, deliver, hasCloudinary, uploadImage } from "@/lib/cloudinary";
 import { addGalleryItem, deleteGalleryItem } from "@/lib/queries";
 
 export function AdminPortofolio() {
@@ -46,9 +46,21 @@ export function AdminPortofolio() {
 
       {!hasCloudinary && (
         <p className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-[12.5px] text-ink">
-          Cloudinary belum diatur. Isi <code>VITE_CLOUDINARY_CLOUD_NAME</code> dan{" "}
-          <code>VITE_CLOUDINARY_UPLOAD_PRESET</code> (unsigned preset) di <code>.env.local</code>,
-          lalu build ulang. Sementara itu Anda masih bisa menempel URL gambar langsung.
+          {cloudName ? (
+            <>
+              Cloud name <strong>{cloudName}</strong> sudah terpasang, tetapi{" "}
+              <strong>upload preset unsigned belum ada</strong>. Di dashboard Cloudinary buka
+              Settings → Upload → Add upload preset, set Signing Mode = <em>Unsigned</em>, lalu isi
+              namanya ke <code>VITE_CLOUDINARY_UPLOAD_PRESET</code>.
+            </>
+          ) : (
+            <>
+              Cloudinary belum diatur. Isi <code>VITE_CLOUDINARY_CLOUD_NAME</code> dan{" "}
+              <code>VITE_CLOUDINARY_UPLOAD_PRESET</code> (unsigned preset) di <code>.env.local</code>,
+              lalu build ulang.
+            </>
+          )}{" "}
+          Sementara itu Anda masih bisa menempel URL gambar langsung.
         </p>
       )}
 
