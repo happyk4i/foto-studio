@@ -308,7 +308,7 @@ export async function adminGalleries(): Promise<ClientGallery[]> {
 export async function galleryPicks(galleryId: string) {
   const { data, error } = await supabase
     .from("client_selections")
-    .select("id,file_id,file_name,note,created_at")
+    .select("id,file_id,file_name,note,created_at,downloaded_at")
     .eq("gallery_id", galleryId)
     .order("created_at");
   if (error) fail(error);
@@ -366,6 +366,16 @@ export async function pickPhoto(
     p_file_id: fileId,
     p_file_name: fileName,
     p_note: note ?? null,
+  });
+  if (error) fail(error);
+  return data as number;
+}
+
+export async function downloadPhoto(code: string, pin: string, fileId: string): Promise<number> {
+  const { data, error } = await supabase.rpc("gallery_download", {
+    p_code: code,
+    p_pin: pin,
+    p_file_id: fileId,
   });
   if (error) fail(error);
   return data as number;

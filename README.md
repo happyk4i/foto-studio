@@ -126,6 +126,10 @@ pilihan, dan masa berlaku. Klien membuka `/seleksi/<kode>` lalu memasukkan PIN.
 - Kuota ditegakkan di DB (`23514 Kuota pilihan sudah penuh`), bukan hanya menonaktifkan tombol.
 - `download_limit` = batas unduh: **0 berarti tanpa batas**, selain itu jumlah foto yang boleh
   diambil klien. Ditegakkan di DB (`23514 Batas unduh sudah tercapai`).
+- **Unduh = komitmen.** Klik Unduh membuka konfirmasi lebih dulu; setelah dikonfirmasi,
+  `client_selections.downloaded_at` terisi dan pilihan **terkunci** — `gallery_unpick` menolak
+  (`23514 Foto yang sudah diunduh tidak bisa dibatalkan atau diganti`). Pilihan yang belum
+  diunduh masih bisa dibatalkan/diganti.
 - Dengan `VITE_GOOGLE_API_KEY` (Google Cloud → Drive API) klien memilih lewat thumbnail dan
   mendapat tautan **Unduh** per foto; bila folder tidak publik / key kosong, halaman memakai
   tampilan folder Drive + input nama file. Batasi API key ke HTTP referrer domain studio.

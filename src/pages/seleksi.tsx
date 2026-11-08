@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { driveList, hasDriveKey, type DriveFile } from "@/lib/drive";
-import { openGallery, pickPhoto, unpickPhoto } from "@/lib/queries";
+import { downloadPhoto, openGallery, pickPhoto, unpickPhoto } from "@/lib/queries";
 import { type GallerySession } from "@/lib/types";
 
 export function SeleksiPage() {
@@ -97,12 +97,14 @@ function Gallery({
   const [driveError, setDriveError] = useState("");
   const [manualName, setManualName] = useState("");
   const [busy, setBusy] = useState(false);
-  // -1 = tanpa batas unduh
-  const [remaining, setRemaining] = useState(
-    session.download_limit === 0 ? -1 : session.download_limit - session.picks.length,
-  );
+  const [confirming, setConfirming] = useState<{ id: string; name: string } | null>(null);
 
   const picked = new Set(session.picks.map((pick) => pick.file_id));
+  const locked = new Set(session.picks.filter((pick) => pick.downloaded_at).map((pick) => pick.file_id));
+  const downloadedCount = session.picks.filter((pick) => pick.downloaded_at).length;
+  // -1 = tanpa batas unduh
+  const remaining = session.download_limit === 0 ? -1 : session.download_limit - downloadedCount;
+  const canPickMore = session.download_limit === 0 || session.picks.length < session.download_limit;
 
   useEffect(() => {
     if (!hasDriveKey) return;
@@ -119,28 +121,55 @@ function Gallery({
 
   async function toggle(fileId: string, fileName: string) {
     if (busy) return;
+
+    if (locked.has(fileId)) {
+      toast.error("Foto ini sudah diunduh dan terkunci — tidak bisa dibatalkan atau diganti.");
+      return;
+    }
+
     setBusy(true);
     try {
       if (picked.has(fileId)) {
-        const left = await unpickPhoto(code, pin, fileId);
-        setRemaining(left);
+        await unpickPhoto(code, pin, fileId);
         onSession({ ...session, picks: session.picks.filter((pick) => pick.file_id !== fileId) });
       } else {
-        if (remaining === 0) {
-          toast.error("Batas unduh sudah tercapai. Batalkan satu pilihan untuk mengganti.");
+        if (!canPickMore) {
+          toast.error(`Batas ${session.download_limit} foto sudah dipakai.`);
           return;
         }
-        const left = await pickPhoto(code, pin, fileId, fileName);
-        setRemaining(left);
+        await pickPhoto(code, pin, fileId, fileName);
         onSession({
           ...session,
-          picks: [...session.picks, { file_id: fileId, file_name: fileName, note: null }],
+          picks: [...session.picks, { file_id: fileId, file_name: fileName, note: null, downloaded_at: null }],
         });
       }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Gagal menyimpan pilihan.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function commitDownload(target: { id: string; name: string }) {
+    const link = files?.find((file) => file.id === target.id)?.link ?? embed;
+    const win = window.open("", "_blank");
+    setBusy(true);
+    try {
+      await downloadPhoto(code, pin, target.id);
+      onSession({
+        ...session,
+        picks: session.picks.map((pick) =>
+          pick.file_id === target.id ? { ...pick, downloaded_at: new Date().toISOString() } : pick,
+        ),
+      });
+      toast.success("Tercatat diunduh. Pilihan ini terkunci.");
+      if (win) win.location.href = link;
+    } catch (error) {
+      win?.close();
+      toast.error(error instanceof Error ? error.message : "Gagal mencatat unduhan.");
+    } finally {
+      setBusy(false);
+      setConfirming(null);
     }
   }
 
@@ -157,6 +186,9 @@ function Gallery({
               ? "Unduh tanpa batas"
               : `Batas unduh ${session.download_limit} foto · sisa ${Math.max(0, remaining)}`}
             {session.expires_on ? ` · akses sampai ${session.expires_on}` : ""}
+          </p>
+          <p className="mt-1 text-[12px] font-semibold text-warning">
+            Sekali klik Unduh, foto terkunci: tidak bisa dibatalkan atau diganti.
           </p>
         </div>
         <Button
@@ -195,9 +227,9 @@ function Gallery({
             <p className="text-[12px] text-ink-soft">
               Tulis nama file persis seperti di Drive (contoh: DSC_0142.JPG), lalu tekan Tambah.
             </p>
-            {remaining === 0 && (
+            {!canPickMore && (
               <p className="mt-2 text-[12px] font-semibold text-warning">
-                Batas unduh tercapai. Batalkan salah satu pilihan untuk menggantinya.
+                Batas {session.download_limit} foto sudah terpakai. Foto yang sudah diunduh tidak bisa diganti.
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -209,7 +241,7 @@ function Gallery({
               />
               <Button
                 size="sm"
-                disabled={!manualName.trim() || busy || remaining === 0}
+                disabled={!manualName.trim() || busy || !canPickMore}
                 onClick={() => {
                   const name = manualName.trim();
                   void toggle(name, name);
@@ -259,7 +291,7 @@ function Gallery({
                       )}
                       {active && (
                         <span className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-primary text-[12px] font-extrabold text-on-primary">
-                          ✓
+                          {locked.has(file.id) ? "🔒" : "✓"}
                         </span>
                       )}
                       <span className="absolute inset-x-0 bottom-0 truncate bg-ink/60 px-2 py-1 text-left text-[10.5px] text-white">
@@ -291,24 +323,34 @@ function Gallery({
                 <span className="text-ink">
                   {index + 1}. {pick.file_name ?? pick.file_id}
                 </span>
-                <span className="flex shrink-0 items-center gap-3">
-                  {hasDriveKey && (
-                    <a
-                      href={files?.find((file) => file.id === pick.file_id)?.link ?? "#"}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[12px] font-bold text-primary"
-                    >
-                      Unduh
-                    </a>
+                <span className="flex shrink-0 items-center gap-2">
+                  {pick.downloaded_at ? (
+                    <Badge intent="success" size="sm">
+                      terkunci
+                    </Badge>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirming({
+                            id: pick.file_id,
+                            name: pick.file_name ?? pick.file_id,
+                          })
+                        }
+                        className="min-h-8 rounded-full bg-primary px-3 text-[12px] font-bold text-on-primary"
+                      >
+                        Unduh
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void toggle(pick.file_id, pick.file_name ?? pick.file_id)}
+                        className="text-[12px] font-bold text-error"
+                      >
+                        Batalkan
+                      </button>
+                    </>
                   )}
-                  <button
-                    type="button"
-                    onClick={() => void toggle(pick.file_id, pick.file_name ?? pick.file_id)}
-                    className="text-[12px] font-bold text-error"
-                  >
-                    Batalkan
-                  </button>
                 </span>
               </li>
             ))}
@@ -317,8 +359,33 @@ function Gallery({
       </section>
 
       <p className="mt-6 text-[12px] text-ink-soft">
-        Galeri ini hanya untuk melihat dan memilih. Foto tidak bisa diunduh dari halaman ini.
+        Foto diambil dari folder Google Drive studio (hanya lihat). Unduhan yang sudah tercatat
+        tidak bisa dibatalkan atau diganti.
       </p>
+
+      {confirming && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4">
+          <div className="w-full max-w-[400px] rounded-[var(--radius-lg)] border border-line bg-surface p-5">
+            <h2 className="text-[16px] font-bold text-ink">Unduh foto ini?</h2>
+            <p className="mt-1 text-[13px] text-ink-soft">{confirming.name}</p>
+            <div className="mt-3 rounded-[var(--radius-md)] bg-warning/12 p-3 text-[12.5px] text-ink">
+              Setelah Anda klik <strong>Ya, unduh</strong>, foto ini tercatat sebagai diunduh dan{" "}
+              <strong>tidak bisa dibatalkan atau diganti</strong>
+              {session.download_limit > 0
+                ? ` — sisa kuota unduh Anda menjadi ${Math.max(0, remaining - 1)} dari ${session.download_limit}.`
+                : "."}
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setConfirming(null)} disabled={busy}>
+                Batal
+              </Button>
+              <Button size="sm" disabled={busy} onClick={() => void commitDownload(confirming)}>
+                {busy ? "Memproses…" : "Ya, unduh & kunci"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

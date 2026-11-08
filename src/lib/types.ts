@@ -84,7 +84,13 @@ export type ClientGallery = {
   created_at: string;
 };
 
-export type GalleryPick = { file_id: string; file_name: string | null; note: string | null };
+export type GalleryPick = {
+  file_id: string;
+  file_name: string | null;
+  note: string | null;
+  /** Terisi = sudah diunduh; pilihan terkunci dan tidak bisa diganti. */
+  downloaded_at: string | null;
+};
 
 export type GallerySession = {
   code: string;

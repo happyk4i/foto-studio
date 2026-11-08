@@ -285,6 +285,9 @@ function PickList({ gallery }: { gallery: ClientGallery }) {
           <li key={pick.id as string}>
             {(pick.file_name as string) ?? (pick.file_id as string)}
             {pick.note ? ` — ${pick.note as string}` : ""}
+            {pick.downloaded_at ? (
+              <span className="ml-1.5 text-[11px] font-bold text-success">sudah diunduh</span>
+            ) : null}
           </li>
         ))}
       </ol>
