@@ -63,7 +63,7 @@ node scripts/sql.mjs supabase/migrations/20261108090000_mutu_studio_init.sql
 node scripts/sql.mjs supabase/migrations/20261108091000_gallery_seed.sql
 node scripts/sql.mjs supabase/migrations/20261108092000_busy_slots.sql
 # lanjutkan sisanya sesuai urutan: discount_payment_void_selection, download_limit,
-# download_commit, drop_produk
+# download_commit, drop_produk, sheet_webhook, discount_codes
 ```
 
 Setelah akun admin dibuat (signup), daftarkan sebagai admin:
@@ -83,6 +83,13 @@ insert into public.admin_users (user_id) values ('<auth user id>');
   nama/telepon pelanggan.
 - **Insert tanpa RETURNING**: `anon` tidak punya SELECT policy di `bookings`, jadi kode booking
   dibuat di klien (`MS-YYMMDD-XXXXX`); keunikan dijaga constraint + satu kali retry.
+- **Diskon berupa kode**: tabel `discount_codes` (persen/nominal, minimal belanja, batas pemakaian,
+  masa berlaku, aktif/nonaktif). Klien mengetik kode di form booking; validasi + potongan dihitung
+  trigger `apply_booking_discount`, jadi nominal tidak bisa dikarang klien. RPC
+  `discount_check(code, subtotal)` hanya memvalidasi satu kode — daftar kode tidak bisa dibaca anon.
+  Admin membuat/menghapus/menonaktifkan kode di `/admin/diskon`.
+- **Double booking**: kalau dua klien mengirim bersamaan, yang kedua kena `23P01` dari
+  `bookings_no_overlap`; UI menampilkan "Slot itu baru saja terisi orang lain" dan memuat ulang slot.
 - **Gambar portofolio** disimpan di **Cloudinary** (cloud `v6nshhyd`, upload preset unsigned
   `foto studio`). Unggah langsung dari browser via `src/lib/cloudinary.ts` — tanpa server, tanpa API
   secret. URL disajikan dengan `f_auto,q_auto,w_…` supaya ringan. Foto contoh yang tadinya Unsplash
@@ -119,8 +126,8 @@ Publik: `/`, `/portofolio` (`/galeri` dialihkan), `/paket`, `/booking`, `/bookin
 `/kontak`, `/masuk`.
 
 Admin: `/admin` (ringkasan), `/admin/booking`, `/admin/jadwal`, `/admin/transaksi`,
-`/admin/pendapatan`, `/admin/paket`, `/admin/portofolio`, `/admin/seleksi`, `/admin/pengaturan`,
-`/admin/invoice/<kode>`.
+`/admin/pendapatan`, `/admin/paket`, `/admin/portofolio`, `/admin/diskon`, `/admin/seleksi`,
+`/admin/pengaturan`, `/admin/invoice/<kode>`.
 
 ## Diskon
 

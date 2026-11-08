@@ -48,6 +48,8 @@ export type Booking = {
   start_at: string;
   end_at: string;
   subtotal: number;
+  /** Kode diskon yang dipakai (null = tanpa diskon). */
+  discount_code: string | null;
   discount_kind: "percent" | "amount" | null;
   discount_value: number;
   discount_amount: number;
@@ -68,6 +70,17 @@ export type Payment = {
   status: "valid" | "failed";
   failed_reason: string | null;
   voided_at: string | null;
+};
+
+export type DiscountCode = {
+  code: string;
+  kind: "percent" | "amount";
+  value: number;
+  min_spend: number;
+  max_uses: number | null;
+  expires_on: string | null;
+  is_active: boolean;
+  created_at: string;
 };
 
 export type ClientGallery = {

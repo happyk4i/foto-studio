@@ -11,6 +11,7 @@ const NAV = [
   { label: "Pendapatan", to: "/admin/pendapatan" },
   { label: "Paket", to: "/admin/paket" },
   { label: "Portofolio", to: "/admin/portofolio" },
+  { label: "Kode diskon", to: "/admin/diskon" },
   { label: "Seleksi", to: "/admin/seleksi" },
   { label: "Pengaturan", to: "/admin/pengaturan" },
 ];

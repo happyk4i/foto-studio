@@ -8,7 +8,6 @@ import { summarize, useBookings, usePayments } from "@/hooks/use-admin";
 import { setBookingStatus } from "@/lib/queries";
 import { STATUS_INTENT, STATUS_LABEL, type BookingStatus } from "@/lib/types";
 import { jam, rupiah, tanggalSingkat } from "@/lib/utils";
-import { DiscountDialog } from "./discount-dialog";
 import { PaymentDialog } from "./payment-dialog";
 
 const FILTERS: { value: "all" | BookingStatus; label: string }[] = [
@@ -101,7 +100,7 @@ export function AdminBooking() {
                         Diskon {rupiah(booking.discount_amount)}
                         {booking.discount_kind === "percent" ? ` (${booking.discount_value}%)` : ""} dari{" "}
                         {rupiah(booking.subtotal)}
-                        {booking.discount_note ? ` · ${booking.discount_note}` : ""}
+                        {booking.discount_code ? ` · kode ${booking.discount_code}` : ""}
                       </p>
                     )}
                     {booking.notes && (
@@ -110,7 +109,6 @@ export function AdminBooking() {
                   </div>
 
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    <DiscountDialog booking={booking} />
                     <PaymentDialog
                       bookingId={booking.id}
                       bookingCode={booking.code}

@@ -5,6 +5,7 @@ import type {
   BookingStatus,
   BookingStatusResult,
   ClientGallery,
+  DiscountCode,
   GalleryItem,
   GallerySession,
   Package,
@@ -89,6 +90,7 @@ export type CreateBookingInput = {
   startAt: string;
   endAt: string;
   totalPrice: number;
+  discountCode?: string | null;
   notes?: string;
 };
 
@@ -113,10 +115,15 @@ export async function createBooking(input: CreateBookingInput) {
       start_at: input.startAt,
       end_at: input.endAt,
       subtotal: input.totalPrice,
+      discount_code: input.discountCode?.trim().toUpperCase() || null,
       notes: input.notes?.trim() || null,
     });
 
     if (!error) return { code };
+    // 23P01 = slot sudah terisi orang lain (constraint bookings_no_overlap).
+    if (error.code === "23P01") {
+      throw new Error("SLOT_TERISI: Slot itu baru saja terisi. Silakan pilih jam lain.");
+    }
     if (error.code !== "23505") fail(error); // 23505 = kode kebetulan sama, ulangi
   }
   throw new Error("Gagal membuat kode booking");
@@ -186,18 +193,59 @@ export async function markPaymentFailed(id: string, reason: string) {
   if (error) fail(error);
 }
 
-export async function setBookingDiscount(
-  id: string,
-  discount: { kind: "percent" | "amount" | null; value: number; note?: string },
-) {
+/* ── Kode diskon ──────────────────────────────────────────────────────────── */
+
+/** Validasi kode dari sisi klien (tanpa membocorkan daftar kode). */
+export async function checkDiscount(code: string, subtotal: number) {
+  const { data, error } = await supabase.rpc("discount_check", {
+    p_code: code.trim(),
+    p_subtotal: Math.round(subtotal),
+  });
+  if (error) throw new Error(error.message);
+
+  const rows = (data ?? []) as { kind: "percent" | "amount"; value: number; amount: number }[];
+  if (!rows[0]) throw new Error("Kode diskon tidak berlaku.");
+  return { code: code.trim().toUpperCase(), ...rows[0] };
+}
+
+export async function adminDiscountCodes(): Promise<DiscountCode[]> {
+  const { data, error } = await supabase
+    .from("discount_codes")
+    .select("*")
+    .order("created_at", { ascending: false });
+  if (error) fail(error);
+  return (data ?? []) as DiscountCode[];
+}
+
+export async function createDiscountCode(input: {
+  code: string;
+  kind: "percent" | "amount";
+  value: number;
+  minSpend?: number;
+  maxUses?: number | null;
+  expiresOn?: string | null;
+}) {
+  const { error } = await supabase.from("discount_codes").insert({
+    code: input.code.trim().toUpperCase(),
+    kind: input.kind,
+    value: Math.round(input.value),
+    min_spend: Math.round(input.minSpend ?? 0),
+    max_uses: input.maxUses ?? null,
+    expires_on: input.expiresOn || null,
+  });
+  if (error) fail(error);
+}
+
+export async function setDiscountCodeActive(code: string, isActive: boolean) {
   const { error } = await supabase
-    .from("bookings")
-    .update({
-      discount_kind: discount.kind,
-      discount_value: discount.kind ? Math.max(0, Math.round(discount.value)) : 0,
-      discount_note: discount.kind ? discount.note?.trim() || null : null,
-    })
-    .eq("id", id);
+    .from("discount_codes")
+    .update({ is_active: isActive })
+    .eq("code", code);
+  if (error) fail(error);
+}
+
+export async function deleteDiscountCode(code: string) {
+  const { error } = await supabase.from("discount_codes").delete().eq("code", code);
   if (error) fail(error);
 }
 

@@ -15,6 +15,7 @@ import { AdminJadwal } from "@/pages/admin/jadwal";
 import { AdminTransaksi } from "@/pages/admin/transaksi";
 import { AdminPendapatan } from "@/pages/admin/pendapatan";
 import { AdminPaket } from "@/pages/admin/paket";
+import { AdminDiskon } from "@/pages/admin/diskon";
 import { AdminPortofolio } from "@/pages/admin/portofolio";
 import { AdminPengaturan } from "@/pages/admin/pengaturan";
 import { AdminInvoice } from "@/pages/admin/invoice";
@@ -47,6 +48,7 @@ export function App() {
         <Route path="pendapatan" element={<AdminPendapatan />} />
         <Route path="paket" element={<AdminPaket />} />
         <Route path="portofolio" element={<AdminPortofolio />} />
+        <Route path="diskon" element={<AdminDiskon />} />
         <Route path="galeri" element={<Navigate to="/admin/portofolio" replace />} />
         <Route path="seleksi" element={<AdminSeleksi />} />
         <Route path="pengaturan" element={<AdminPengaturan />} />

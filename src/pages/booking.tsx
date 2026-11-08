@@ -1,11 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/use-settings";
-import { createBooking, getAddons, getBusySlots, getPackages, getServices, type BusySlot } from "@/lib/queries";
+import {
+  checkDiscount,
+  createBooking,
+  getAddons,
+  getBusySlots,
+  getPackages,
+  getServices,
+  type BusySlot,
+} from "@/lib/queries";
 import type { Addon, Package } from "@/lib/types";
 import { rupiah, tanggalSingkat, waLink } from "@/lib/utils";
 
@@ -41,6 +49,11 @@ export function BookingPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
+  const [codeInput, setCodeInput] = useState("");
+  const [applied, setApplied] = useState<{ code: string; amount: number; kind: string; value: number } | null>(null);
+  const [codeError, setCodeError] = useState("");
+  const [codeBusy, setCodeBusy] = useState(false);
+  const queryClient = useQueryClient();
 
   const selectedPackage: Package | undefined = packages.find((item) => item.id === packageId);
 
@@ -130,7 +143,31 @@ export function BookingPage() {
   }, [date, selectedPackage, dayHours, busy]);
 
   const addonTotal = activeAddons.reduce((sum, addon) => sum + addon.price * (qty[addon.id] ?? 0), 0);
-  const total = (selectedPackage?.price ?? 0) + addonTotal;
+  const subtotal = (selectedPackage?.price ?? 0) + addonTotal;
+  const discount = applied?.amount ?? 0;
+  const total = Math.max(0, subtotal - discount);
+
+  // Kalau isi pesanan berubah, kode perlu dicek ulang (minimal belanja bisa tak terpenuhi).
+  useEffect(() => {
+    setApplied(null);
+    setCodeError("");
+  }, [subtotal]);
+
+  async function applyCode() {
+    if (!codeInput.trim()) return;
+    setCodeBusy(true);
+    setCodeError("");
+    try {
+      const result = await checkDiscount(codeInput, subtotal);
+      setApplied(result);
+      setCodeInput(result.code);
+    } catch (error) {
+      setApplied(null);
+      setCodeError(error instanceof Error ? error.message : "Kode diskon tidak berlaku.");
+    } finally {
+      setCodeBusy(false);
+    }
+  }
 
   const mutation = useMutation({
     mutationFn: createBooking,
@@ -139,10 +176,14 @@ export function BookingPage() {
       navigate(`/booking/${booking.code}`);
     },
     onError: (error: Error) => {
-      const message = error.message.includes("bookings_no_overlap")
-        ? "Slot itu baru saja terisi. Silakan pilih jam lain."
-        : "Gagal mengirim booking. Coba lagi atau hubungi WhatsApp kami.";
-      toast.error(message);
+      const taken =
+        error.message.includes("SLOT_TERISI") || error.message.includes("bookings_no_overlap");
+      toast.error(
+        taken
+          ? "Slot itu baru saja terisi orang lain. Pilih jam lain, ya."
+          : error.message.replace(/^.*?\":\s*/, "") || "Gagal mengirim booking.",
+      );
+      if (taken) void queryClient.invalidateQueries({ queryKey: ["busy", date] });
     },
   });
 
@@ -171,7 +212,8 @@ export function BookingPage() {
       items,
       startAt: startAt.toISOString(),
       endAt: endAt.toISOString(),
-      totalPrice: total,
+      totalPrice: subtotal,
+      discountCode: applied?.code ?? null,
       notes,
     });
   }
@@ -441,7 +483,72 @@ export function BookingPage() {
             </dl>
 
             <div className="mt-4 border-t border-line pt-3">
-              <div className="flex items-baseline justify-between">
+              <label className="block">
+                <span className="text-[12px] text-ink-soft">Punya kode diskon?</span>
+                <div className="mt-1 flex gap-2">
+                  <input
+                    value={codeInput}
+                    onChange={(event) => {
+                      setCodeInput(event.target.value.toUpperCase());
+                      setCodeError("");
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        void applyCode();
+                      }
+                    }}
+                    placeholder="mis. MUTU10"
+                    maxLength={20}
+                    disabled={Boolean(applied)}
+                    className="min-h-10 flex-1 rounded-[var(--radius-md)] border border-line bg-surface px-3 font-mono text-[13px] uppercase tracking-[0.08em] text-ink disabled:bg-surface-muted/60"
+                  />
+                  {applied ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => {
+                        setApplied(null);
+                        setCodeInput("");
+                      }}
+                    >
+                      Hapus
+                    </Button>
+                  ) : (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={codeBusy || !codeInput.trim()}
+                      onClick={() => void applyCode()}
+                    >
+                      {codeBusy ? "Cek…" : "Pakai"}
+                    </Button>
+                  )}
+                </div>
+                {codeError && <p className="mt-1 text-[11.5px] text-error">{codeError}</p>}
+                {applied && (
+                  <p className="mt-1 text-[11.5px] font-semibold text-success">
+                    Kode {applied.code} dipakai: −{rupiah(applied.amount)}
+                  </p>
+                )}
+              </label>
+
+              <dl className="mt-3 space-y-1.5 text-[12.5px]">
+                <div className="flex justify-between gap-3">
+                  <dt className="text-ink-soft">Subtotal</dt>
+                  <dd className="text-ink">{rupiah(subtotal)}</dd>
+                </div>
+                {applied && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-ink-soft">Diskon ({applied.code})</dt>
+                    <dd className="text-success">−{rupiah(applied.amount)}</dd>
+                  </div>
+                )}
+              </dl>
+
+              <div className="mt-3 flex items-baseline justify-between">
                 <span className="text-[12.5px] text-ink-soft">Total perkiraan</span>
                 <span className="text-[20px] font-extrabold tracking-[-0.02em] text-primary">
                   {rupiah(total)}
