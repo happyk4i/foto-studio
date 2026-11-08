@@ -102,6 +102,8 @@ function Gallery({
   const picked = new Set(session.picks.map((pick) => pick.file_id));
   const locked = new Set(session.picks.filter((pick) => pick.downloaded_at).map((pick) => pick.file_id));
   const downloadedCount = session.picks.filter((pick) => pick.downloaded_at).length;
+  // Ada foto yang sudah diunduh → daftar pilihan dibekukan (tidak bisa pilih/batalkan lain).
+  const frozen = downloadedCount > 0;
   // -1 = tanpa batas unduh
   const remaining = session.download_limit === 0 ? -1 : session.download_limit - downloadedCount;
   const canPickMore = session.download_limit === 0 || session.picks.length < session.download_limit;
@@ -123,7 +125,11 @@ function Gallery({
     if (busy) return;
 
     if (locked.has(fileId)) {
-      toast.error("Foto ini sudah diunduh. Terkunci: tidak bisa diunduh lagi, dibatalkan, atau diganti.");
+      void reopen(fileId);
+      return;
+    }
+    if (frozen) {
+      toast.error("Pilihan sudah dibekukan karena ada foto yang diunduh. Hubungi studio bila perlu diubah.");
       return;
     }
 
@@ -147,6 +153,19 @@ function Gallery({
       toast.error(error instanceof Error ? error.message : "Gagal menyimpan pilihan.");
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Buka/unduh ulang foto yang sudah tercatat (tidak menambah hitungan). */
+  async function reopen(fileId: string) {
+    const link = files?.find((file) => file.id === fileId)?.link ?? embed;
+    const win = window.open("", "_blank");
+    try {
+      await downloadPhoto(code, pin, fileId);
+      if (win) win.location.href = link;
+    } catch (error) {
+      win?.close();
+      toast.error(error instanceof Error ? error.message : "Gagal membuka file.");
     }
   }
 
@@ -188,7 +207,8 @@ function Gallery({
             {session.expires_on ? ` · akses sampai ${session.expires_on}` : ""}
           </p>
           <p className="mt-1 text-[12px] font-semibold text-warning">
-            Sekali klik Unduh, foto terkunci: tidak bisa dibatalkan atau diganti.
+            Setelah ada foto diunduh, daftar pilihan dibekukan (tidak bisa pilih/batalkan foto lain).
+            Foto yang sama tetap bisa dibuka atau diunduh lagi kapan saja.
           </p>
         </div>
         <Button
@@ -227,9 +247,14 @@ function Gallery({
             <p className="text-[12px] text-ink-soft">
               Tulis nama file persis seperti di Drive (contoh: DSC_0142.JPG), lalu tekan Tambah.
             </p>
-            {!canPickMore && (
+            {frozen && (
               <p className="mt-2 text-[12px] font-semibold text-warning">
-                Batas {session.download_limit} foto sudah terpakai. Foto yang sudah diunduh tidak bisa diganti.
+                Pilihan dibekukan karena sudah ada foto yang diunduh.
+              </p>
+            )}
+            {!canPickMore && !frozen && (
+              <p className="mt-2 text-[12px] font-semibold text-warning">
+                Batas {session.download_limit} foto sudah terpakai.
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -241,7 +266,7 @@ function Gallery({
               />
               <Button
                 size="sm"
-                disabled={!manualName.trim() || busy || !canPickMore}
+                disabled={!manualName.trim() || busy || !canPickMore || frozen}
                 onClick={() => {
                   const name = manualName.trim();
                   void toggle(name, name);
@@ -327,12 +352,18 @@ function Gallery({
                   {pick.downloaded_at ? (
                     <span className="flex items-center gap-2">
                       <Badge intent="success" size="sm">
-                        terkunci
+                        sudah diunduh
                       </Badge>
-                      <span aria-disabled="true" className="text-[12px] font-semibold text-ink-soft">
-                        Tidak bisa diunduh lagi
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void reopen(pick.file_id)}
+                        className="min-h-8 rounded-full border border-line px-3 text-[12px] font-bold text-ink"
+                      >
+                        Unduh lagi
+                      </button>
                     </span>
+                  ) : frozen ? (
+                    <span className="text-[12px] font-semibold text-ink-soft">dibekukan</span>
                   ) : (
                     <>
                       <button
@@ -364,8 +395,9 @@ function Gallery({
       </section>
 
       <p className="mt-6 text-[12px] text-ink-soft">
-        Foto diambil dari folder Google Drive studio (hanya lihat). Unduhan yang sudah tercatat
-        tidak bisa dibatalkan atau diganti.
+        Foto diambil dari folder Google Drive studio (hanya lihat). Setelah ada foto diunduh,
+        daftar pilihan dibekukan — tetapi foto yang sama tetap bisa dibuka atau diunduh lagi.
+        Hubungi studio bila perlu mengganti pilihan.
       </p>
 
       {confirming && (

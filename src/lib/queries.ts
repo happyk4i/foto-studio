@@ -341,6 +341,13 @@ export async function saveGallery(input: {
   return data as string;
 }
 
+/** Admin: lepaskan status unduh supaya klien bisa memilih lagi (mis. salah klik / tautan bermasalah). */
+export async function resetGalleryDownloads(galleryId: string): Promise<number> {
+  const { data, error } = await supabase.rpc("admin_gallery_reset_downloads", { p_gallery_id: galleryId });
+  if (error) fail(error);
+  return data as number;
+}
+
 export async function deleteGallery(id: string) {
   const { error } = await supabase.from("client_galleries").delete().eq("id", id);
   if (error) fail(error);

@@ -3,7 +3,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { adminGalleries, deleteGallery, galleryPicks, saveGallery } from "@/lib/queries";
+import {
+  adminGalleries,
+  deleteGallery,
+  galleryPicks,
+  resetGalleryDownloads,
+  saveGallery,
+} from "@/lib/queries";
 import { folderIdFromUrl, hasDriveKey } from "@/lib/drive";
 import type { ClientGallery } from "@/lib/types";
 
@@ -234,6 +240,25 @@ export function AdminSeleksi() {
                   </Button>
                   <Button size="sm" variant="ghost" onClick={() => setOpenId(openId === gallery.id ? null : gallery.id)}>
                     {openId === gallery.id ? "Tutup pilihan" : "Lihat pilihan"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={async () => {
+                      try {
+                        const freed = await resetGalleryDownloads(gallery.id);
+                        toast.success(
+                          freed > 0
+                            ? `${freed} foto dibuka kembali. Klien bisa memilih lagi.`
+                            : "Belum ada foto yang diunduh.",
+                        );
+                        await queryClient.invalidateQueries();
+                      } catch {
+                        toast.error("Gagal membuka kunci unduhan.");
+                      }
+                    }}
+                  >
+                    Buka kunci unduhan
                   </Button>
                   <Button
                     size="sm"
