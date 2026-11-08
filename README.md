@@ -19,8 +19,9 @@ pengaman utamanya **RLS di Postgres**.
 
 ```
 src/
-  pages/              publik: home, galeri, paket, booking, booking-status, tentang, kontak, masuk
-  pages/admin/        ringkasan, booking, jadwal, transaksi, pendapatan, paket, galeri, pengaturan, invoice
+  pages/              publik: home, portofolio, paket, booking, booking-status, tentang, kontak, masuk
+  pages/admin/        ringkasan, booking, jadwal, transaksi, pendapatan, paket, portofolio, seleksi,
+                      pengaturan, invoice
   components/         ui/button, ui/badge, site-chrome, public-layout
   hooks/              use-settings, use-admin (query + ringkasan uang)
   lib/                supabase, queries (semua akses data), types, utils, media, defaults
@@ -43,6 +44,9 @@ npm run preview                # cek hasil build di :3210
 ```
 VITE_SUPABASE_URL=https://<ref>.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_...
+VITE_CLOUDINARY_CLOUD_NAME=v6nshhyd
+VITE_CLOUDINARY_UPLOAD_PRESET="foto studio"   # upload preset unsigned
+VITE_GOOGLE_API_KEY=<opsional, untuk thumbnail Drive di seleksi foto>
 ```
 
 Tanpa variabel itu situs tetap tampil memakai `STUDIO_FALLBACK` di `src/lib/defaults.ts`,
@@ -58,6 +62,8 @@ export SUPABASE_DB_URL='postgresql://postgres.<ref>:<pw>@aws-0-<region>.pooler.s
 node scripts/sql.mjs supabase/migrations/20261108090000_mutu_studio_init.sql
 node scripts/sql.mjs supabase/migrations/20261108091000_gallery_seed.sql
 node scripts/sql.mjs supabase/migrations/20261108092000_busy_slots.sql
+# lanjutkan sisanya sesuai urutan: discount_payment_void_selection, download_limit,
+# download_commit, drop_produk
 ```
 
 Setelah akun admin dibuat (signup), daftarkan sebagai admin:
@@ -77,8 +83,11 @@ insert into public.admin_users (user_id) values ('<auth user id>');
   nama/telepon pelanggan.
 - **Insert tanpa RETURNING**: `anon` tidak punya SELECT policy di `bookings`, jadi kode booking
   dibuat di klien (`MS-YYMMDD-XXXXX`); keunikan dijaga constraint + satu kali retry.
-- **Storage**: bucket `gallery` publik untuk baca, unggah/hapus hanya admin; batas 8 MB,
-  mime `image/jpeg|png|webp`.
+- **Gambar portofolio** disimpan di **Cloudinary** (cloud `v6nshhyd`, upload preset unsigned
+  `foto studio`). Unggah langsung dari browser via `src/lib/cloudinary.ts` — tanpa server, tanpa API
+  secret. URL disajikan dengan `f_auto,q_auto,w_…` supaya ringan. Foto contoh yang tadinya Unsplash
+  sudah dipindahkan semua ke Cloudinary (`src/lib/media.ts`).
+- **Storage** bucket `gallery` lama tidak dipakai lagi; dibiarkan agar tidak menghapus objek lama.
 
 ## Alur bisnis
 
