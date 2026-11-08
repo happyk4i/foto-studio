@@ -1,6 +1,9 @@
 node_modules
+dist
 .next
 .env*
 *.tsbuildinfo
 next-env.d.ts
 docs/kredensial-demo.txt
+supabase/.temp
+*.log

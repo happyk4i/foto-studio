@@ -1,0 +1,274 @@
+import { supabase } from "@/lib/supabase";
+import type {
+  Addon,
+  Booking,
+  BookingStatus,
+  BookingStatusResult,
+  GalleryItem,
+  Package,
+  Payment,
+  Service,
+} from "@/lib/types";
+
+const fail = (error: unknown): never => {
+  throw error instanceof Error ? error : new Error(String(error));
+};
+
+/* ── Katalog publik ───────────────────────────────────────────────────────── */
+
+export async function getServices(): Promise<Service[]> {
+  const { data, error } = await supabase.from("services").select("*").order("sort_order");
+  if (error) fail(error);
+  return data ?? [];
+}
+
+export async function getPackages(): Promise<Package[]> {
+  const { data, error } = await supabase
+    .from("packages")
+    .select("*")
+    .order("service_slug")
+    .order("sort_order");
+  if (error) fail(error);
+  return (data ?? []).map((row) => ({ ...row, includes: row.includes ?? [] })) as Package[];
+}
+
+export async function getAddons(): Promise<Addon[]> {
+  const { data, error } = await supabase.from("addons").select("*").order("sort_order");
+  if (error) fail(error);
+  return data ?? [];
+}
+
+export async function getGallery(): Promise<GalleryItem[]> {
+  const { data, error } = await supabase.from("gallery").select("*").order("sort_order");
+  if (error) fail(error);
+  return data ?? [];
+}
+
+/* ── Ketersediaan slot ────────────────────────────────────────────────────── */
+
+export type BusySlot = { start_at: string; end_at: string; kind: "booking" | "blackout"; label?: string };
+
+export async function getBusySlots(fromISO: string, toISO: string): Promise<BusySlot[]> {
+  const [bookings, blackouts] = await Promise.all([
+    supabase.rpc("busy_slots", { p_from: fromISO, p_to: toISO }),
+    supabase
+      .from("blackouts")
+      .select("start_at,end_at,reason")
+      .gte("start_at", fromISO)
+      .lte("start_at", toISO),
+  ]);
+
+  if (bookings.error) fail(bookings.error);
+  if (blackouts.error) fail(blackouts.error);
+
+  return [
+    ...((bookings.data ?? []) as { start_at: string; end_at: string }[]).map((row) => ({
+      start_at: row.start_at,
+      end_at: row.end_at,
+      kind: "booking" as const,
+    })),
+    ...(blackouts.data ?? []).map((row) => ({
+      start_at: row.start_at as string,
+      end_at: row.end_at as string,
+      kind: "blackout" as const,
+      label: (row.reason as string) ?? "Tutup",
+    })),
+  ];
+}
+
+/* ── Booking ──────────────────────────────────────────────────────────────── */
+
+export type CreateBookingInput = {
+  customerName: string;
+  customerPhone: string;
+  serviceSlug: string;
+  packageId: string;
+  items: { name: string; price: number; qty: number }[];
+  startAt: string;
+  endAt: string;
+  totalPrice: number;
+  notes?: string;
+};
+
+const newCode = () =>
+  `MS-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${Math.random()
+    .toString(36)
+    .slice(2, 7)
+    .toUpperCase()}`;
+
+// Kode dibuat di klien supaya insert tidak butuh RETURNING: anon tidak punya
+// SELECT policy pada bookings, dan INSERT ... RETURNING mensyaratkannya.
+export async function createBooking(input: CreateBookingInput) {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const code = newCode();
+    const { error } = await supabase.from("bookings").insert({
+      code,
+      customer_name: input.customerName.trim(),
+      customer_phone: input.customerPhone.trim(),
+      service_slug: input.serviceSlug,
+      package_id: input.packageId,
+      items: input.items,
+      start_at: input.startAt,
+      end_at: input.endAt,
+      total_price: input.totalPrice,
+      notes: input.notes?.trim() || null,
+    });
+
+    if (!error) return { code };
+    if (error.code !== "23505") fail(error); // 23505 = kode kebetulan sama, ulangi
+  }
+  throw new Error("Gagal membuat kode booking");
+}
+
+export async function getBookingStatus(code: string): Promise<BookingStatusResult | null> {
+  const { data, error } = await supabase.rpc("booking_status", { p_code: code });
+  if (error) fail(error);
+  const rows = (data ?? []) as BookingStatusResult[];
+  return rows[0] ?? null;
+}
+
+/* ── Admin ────────────────────────────────────────────────────────────────── */
+
+export async function isAdmin(): Promise<boolean> {
+  const { data, error } = await supabase.from("admin_users").select("user_id").limit(1);
+  if (error) return false;
+  return (data ?? []).length > 0;
+}
+
+export async function adminBookings(): Promise<Booking[]> {
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("*")
+    .order("start_at", { ascending: false });
+  if (error) fail(error);
+  return (data ?? []) as Booking[];
+}
+
+export async function adminPayments(): Promise<Payment[]> {
+  const { data, error } = await supabase
+    .from("payments")
+    .select("*")
+    .order("paid_at", { ascending: false });
+  if (error) fail(error);
+  return (data ?? []) as Payment[];
+}
+
+export async function setBookingStatus(id: string, status: BookingStatus) {
+  const { error } = await supabase.from("bookings").update({ status }).eq("id", id);
+  if (error) fail(error);
+}
+
+export async function addPayment(input: {
+  bookingId: string;
+  amount: number;
+  method: Payment["method"];
+  paidAt: string;
+  note?: string;
+}) {
+  const { error } = await supabase.from("payments").insert({
+    booking_id: input.bookingId,
+    amount: input.amount,
+    method: input.method,
+    paid_at: input.paidAt,
+    note: input.note?.trim() || null,
+  });
+  if (error) fail(error);
+}
+
+export async function removePayment(id: string) {
+  const { error } = await supabase.from("payments").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function savePackage(input: Partial<Package> & { id?: string }) {
+  const payload = {
+    service_slug: input.service_slug,
+    name: input.name,
+    duration_minutes: input.duration_minutes,
+    price: input.price,
+    includes: input.includes ?? [],
+    is_active: input.is_active ?? true,
+    sort_order: input.sort_order ?? 0,
+  };
+
+  const query = input.id
+    ? supabase.from("packages").update(payload).eq("id", input.id)
+    : supabase.from("packages").insert(payload);
+  const { error } = await query;
+  if (error) fail(error);
+}
+
+export async function deletePackage(id: string) {
+  const { error } = await supabase.from("packages").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function saveAddon(input: Partial<Addon> & { id?: string }) {
+  const payload = {
+    name: input.name,
+    price: input.price,
+    unit: input.unit ?? "pcs",
+    is_active: input.is_active ?? true,
+    sort_order: input.sort_order ?? 0,
+  };
+  const query = input.id
+    ? supabase.from("addons").update(payload).eq("id", input.id)
+    : supabase.from("addons").insert(payload);
+  const { error } = await query;
+  if (error) fail(error);
+}
+
+export async function deleteAddon(id: string) {
+  const { error } = await supabase.from("addons").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function addGalleryItem(input: { url: string; category: string; alt?: string }) {
+  const { error } = await supabase.from("gallery").insert({
+    url: input.url,
+    category: input.category,
+    alt: input.alt?.trim() || null,
+    sort_order: Date.now() % 100000,
+  });
+  if (error) fail(error);
+}
+
+export async function deleteGalleryItem(id: string, url: string) {
+  if (!/^https?:\/\//i.test(url)) {
+    await supabase.storage.from("gallery").remove([url]);
+  }
+  const { error } = await supabase.from("gallery").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function saveSettings(input: {
+  name: string;
+  tagline: string;
+  city: string;
+  address: string;
+  phone: string;
+  instagram: string;
+}) {
+  const { error } = await supabase.from("settings").update({ ...input, updated_at: new Date().toISOString() }).eq("id", 1);
+  if (error) fail(error);
+}
+
+export async function addBlackout(input: { startAt: string; endAt: string; reason?: string }) {
+  const { error } = await supabase.from("blackouts").insert({
+    start_at: input.startAt,
+    end_at: input.endAt,
+    reason: input.reason?.trim() || null,
+  });
+  if (error) fail(error);
+}
+
+export async function deleteBlackout(id: string) {
+  const { error } = await supabase.from("blackouts").delete().eq("id", id);
+  if (error) fail(error);
+}
+
+export async function listBlackouts() {
+  const { data, error } = await supabase.from("blackouts").select("*").order("start_at");
+  if (error) fail(error);
+  return data ?? [];
+}
