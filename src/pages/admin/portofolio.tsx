@@ -3,10 +3,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useGallery, useServices } from "@/hooks/use-admin";
+import { deliver, hasCloudinary, uploadImage } from "@/lib/cloudinary";
 import { addGalleryItem, deleteGalleryItem } from "@/lib/queries";
-import { supabase } from "@/lib/supabase";
 
-export function AdminGaleri() {
+export function AdminPortofolio() {
   const { data: photos = [] } = useGallery();
   const { data: services = [] } = useServices();
   const queryClient = useQueryClient();
@@ -26,23 +26,31 @@ export function AdminGaleri() {
 
   async function onUpload(file: File) {
     setUploading(true);
-    const path = `${Date.now()}-${file.name.replace(/[^a-z0-9.]+/gi, "-").toLowerCase()}`;
-    const { error } = await supabase.storage.from("gallery").upload(path, file, { upsert: false });
-    setUploading(false);
-
-    if (error) {
-      toast.error(error.message.includes("exceeded") ? "Ukuran foto terlalu besar." : "Upload gagal.");
-      return;
+    try {
+      const secureUrl = await uploadImage(file);
+      add.mutate({ url: secureUrl, category });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Upload gagal.");
+    } finally {
+      setUploading(false);
     }
-    add.mutate({ url: path, category });
   }
 
   return (
     <div className="max-w-[900px]">
-      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Galeri</h1>
+      <h1 className="text-[22px] font-extrabold tracking-[-0.02em] text-ink">Portofolio</h1>
       <p className="mt-1 text-[14px] text-ink-soft">
-        Foto di sini muncul di halaman Galeri dan beranda. Maksimal 5 MB, format JPG/PNG/WebP.
+        Foto portofolio yang tampil di halaman Portofolio dan beranda. Semua gambar diunggah ke
+        Cloudinary.
       </p>
+
+      {!hasCloudinary && (
+        <p className="mt-3 rounded-lg border border-warning/40 bg-warning/10 p-3 text-[12.5px] text-ink">
+          Cloudinary belum diatur. Isi <code>VITE_CLOUDINARY_CLOUD_NAME</code> dan{" "}
+          <code>VITE_CLOUDINARY_UPLOAD_PRESET</code> (unsigned preset) di <code>.env.local</code>,
+          lalu build ulang. Sementara itu Anda masih bisa menempel URL gambar langsung.
+        </p>
+      )}
 
       <div className="mt-5 rounded-lg border border-line bg-surface p-4">
         <div className="flex flex-wrap items-end gap-2">
@@ -63,40 +71,36 @@ export function AdminGaleri() {
           </label>
 
           <label className="block">
-            <span className="text-[12px] text-ink-soft">Upload file</span>
+            <span className="text-[12px] text-ink-soft">Upload ke Cloudinary</span>
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
-              disabled={uploading}
+              disabled={uploading || !hasCloudinary}
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) void onUpload(file);
                 event.target.value = "";
               }}
-              className="mt-1 block min-h-10 w-full text-[13px] text-ink-soft file:mr-3 file:min-h-10 file:rounded-full file:border-0 file:bg-surface-muted file:px-3 file:text-[12.5px] file:font-semibold file:text-ink"
+              className="mt-1 block min-h-10 w-full text-[13px] text-ink-soft file:mr-3 file:min-h-10 file:rounded-full file:border-0 file:bg-surface-muted file:px-3 file:text-[12.5px] file:font-semibold file:text-ink disabled:opacity-50"
             />
           </label>
         </div>
 
         <div className="mt-3 flex flex-wrap items-end gap-2">
           <label className="block flex-1">
-            <span className="text-[12px] text-ink-soft">atau tempel URL foto</span>
+            <span className="text-[12px] text-ink-soft">atau tempel URL gambar</span>
             <input
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://…"
+              placeholder="https://res.cloudinary.com/…/foto.jpg"
               className="mt-1 min-h-10 w-full rounded-[var(--radius-md)] border border-line bg-surface px-3 text-[13.5px] text-ink"
             />
           </label>
-          <Button
-            size="sm"
-            disabled={!url || add.isPending}
-            onClick={() => add.mutate({ url: url.trim(), category })}
-          >
+          <Button size="sm" disabled={!url || add.isPending} onClick={() => add.mutate({ url: url.trim(), category })}>
             Tambah
           </Button>
         </div>
-        {uploading && <p className="mt-2 text-[12.5px] text-ink-soft">Mengunggah…</p>}
+        {uploading && <p className="mt-2 text-[12.5px] text-ink-soft">Mengunggah ke Cloudinary…</p>}
       </div>
 
       {photos.length === 0 ? (
@@ -105,40 +109,35 @@ export function AdminGaleri() {
         </p>
       ) : (
         <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {photos.map((photo) => {
-            const src = /^https?:\/\//i.test(photo.url)
-              ? photo.url
-              : supabase.storage.from("gallery").getPublicUrl(photo.url).data.publicUrl;
-            return (
-              <li key={photo.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface">
-                <img
-                  src={src}
-                  alt={photo.alt ?? "Foto galeri"}
-                  loading="lazy"
-                  className="aspect-square w-full object-cover"
-                />
-                <div className="flex items-center justify-between gap-2 p-2">
-                  <span className="truncate text-[11.5px] text-ink-soft">{photo.category}</span>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!window.confirm("Hapus foto ini?")) return;
-                      try {
-                        await deleteGalleryItem(photo.id, photo.url);
-                        toast.success("Foto dihapus.");
-                        await queryClient.invalidateQueries();
-                      } catch {
-                        toast.error("Gagal menghapus foto.");
-                      }
-                    }}
-                    className="text-[11.5px] font-bold text-error"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </li>
-            );
-          })}
+          {photos.map((photo) => (
+            <li key={photo.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface">
+              <img
+                src={deliver(photo.url, 500)}
+                alt={photo.alt ?? "Foto galeri"}
+                loading="lazy"
+                className="aspect-square w-full object-cover"
+              />
+              <div className="flex items-center justify-between gap-2 p-2">
+                <span className="truncate text-[11.5px] text-ink-soft">{photo.category}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!window.confirm("Hapus foto ini dari portofolio?")) return;
+                    try {
+                      await deleteGalleryItem(photo.id);
+                      toast.success("Foto dihapus dari portofolio.");
+                      await queryClient.invalidateQueries();
+                    } catch {
+                      toast.error("Gagal menghapus foto.");
+                    }
+                  }}
+                  className="text-[11.5px] font-bold text-error"
+                >
+                  Hapus
+                </button>
+              </div>
+            </li>
+          ))}
         </ul>
       )}
     </div>

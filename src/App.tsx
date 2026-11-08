@@ -1,7 +1,7 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { PublicLayout } from "@/components/public-layout";
 import { HomePage } from "@/pages/home";
-import { GaleriPage } from "@/pages/galeri";
+import { PortofolioPage } from "@/pages/portofolio";
 import { PaketPage } from "@/pages/paket";
 import { BookingPage } from "@/pages/booking";
 import { BookingStatusPage } from "@/pages/booking-status";
@@ -15,7 +15,7 @@ import { AdminJadwal } from "@/pages/admin/jadwal";
 import { AdminTransaksi } from "@/pages/admin/transaksi";
 import { AdminPendapatan } from "@/pages/admin/pendapatan";
 import { AdminPaket } from "@/pages/admin/paket";
-import { AdminGaleri } from "@/pages/admin/galeri";
+import { AdminPortofolio } from "@/pages/admin/portofolio";
 import { AdminPengaturan } from "@/pages/admin/pengaturan";
 import { AdminInvoice } from "@/pages/admin/invoice";
 import { AdminSeleksi } from "@/pages/admin/seleksi";
@@ -27,7 +27,8 @@ export function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<HomePage />} />
-        <Route path="/galeri" element={<GaleriPage />} />
+        <Route path="/portofolio" element={<PortofolioPage />} />
+        <Route path="/galeri" element={<Navigate to="/portofolio" replace />} />
         <Route path="/paket" element={<PaketPage />} />
         <Route path="/booking" element={<BookingPage />} />
         <Route path="/booking/:kode" element={<BookingStatusPage />} />
@@ -45,7 +46,8 @@ export function App() {
         <Route path="transaksi" element={<AdminTransaksi />} />
         <Route path="pendapatan" element={<AdminPendapatan />} />
         <Route path="paket" element={<AdminPaket />} />
-        <Route path="galeri" element={<AdminGaleri />} />
+        <Route path="portofolio" element={<AdminPortofolio />} />
+        <Route path="galeri" element={<Navigate to="/admin/portofolio" replace />} />
         <Route path="seleksi" element={<AdminSeleksi />} />
         <Route path="pengaturan" element={<AdminPengaturan />} />
         <Route path="invoice/:kode" element={<AdminInvoice />} />

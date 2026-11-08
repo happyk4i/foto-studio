@@ -10,7 +10,7 @@ const NAV = [
   { label: "Transaksi", to: "/admin/transaksi" },
   { label: "Pendapatan", to: "/admin/pendapatan" },
   { label: "Paket", to: "/admin/paket" },
-  { label: "Galeri", to: "/admin/galeri" },
+  { label: "Portofolio", to: "/admin/portofolio" },
   { label: "Seleksi", to: "/admin/seleksi" },
   { label: "Pengaturan", to: "/admin/pengaturan" },
 ];

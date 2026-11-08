@@ -3,7 +3,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
-  { label: "Galeri", to: "/galeri" },
+  { label: "Portofolio", to: "/portofolio" },
   { label: "Paket", to: "/paket" },
   { label: "Booking", to: "/booking" },
   { label: "Tentang", to: "/tentang" },
@@ -107,8 +107,8 @@ export function SiteFooter({
         <div className="sm:col-span-2">
           <Wordmark />
           <p className="mt-3 max-w-[38ch] text-[13.5px] leading-relaxed text-ink-soft">
-            {studio.name} — studio foto di {studio.city}. Prewedding, wisuda, keluarga, dan foto
-            produk dengan proses booking yang jelas.
+            {studio.name} — studio foto di {studio.city}. Prewedding, wisuda, dan sesi keluarga
+            dengan proses booking yang jelas.
           </p>
         </div>
 

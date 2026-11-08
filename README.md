@@ -93,10 +93,12 @@ Admin **tidak** bisa membuat booking — form booking hanya ada di sisi publik.
 
 ## Halaman
 
-Publik: `/`, `/galeri`, `/paket`, `/booking`, `/booking/<kode>`, `/tentang`, `/kontak`, `/masuk`.
+Publik: `/`, `/portofolio` (`/galeri` dialihkan), `/paket`, `/booking`, `/booking/<kode>`, `/tentang`,
+`/kontak`, `/masuk`.
 
 Admin: `/admin` (ringkasan), `/admin/booking`, `/admin/jadwal`, `/admin/transaksi`,
-`/admin/pendapatan`, `/admin/paket`, `/admin/galeri`, `/admin/pengaturan`, `/admin/invoice/<kode>`.
+`/admin/pendapatan`, `/admin/paket`, `/admin/portofolio`, `/admin/seleksi`, `/admin/pengaturan`,
+`/admin/invoice/<kode>`.
 
 ## Diskon
 

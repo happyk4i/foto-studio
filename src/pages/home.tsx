@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/use-settings";
+import { deliver } from "@/lib/cloudinary";
 import { IMG } from "@/lib/media";
 import { getAddons, getGallery, getPackages, getServices } from "@/lib/queries";
 import { rupiah, waLink } from "@/lib/utils";
@@ -11,7 +12,6 @@ const CATEGORY_IMG: Record<string, string> = {
   prewedding: IMG.prewedding,
   wisuda: IMG.graduation,
   keluarga: IMG.family,
-  produk: IMG.product,
   studio: IMG.studio,
 };
 
@@ -73,7 +73,7 @@ export function HomePage() {
               Momen yang layak difoto dengan <span className="text-gradient">serius</span>.
             </h1>
             <p className="mt-4 max-w-[46ch] text-[15.5px] leading-relaxed text-ink-soft">
-              {settings.tagline}. Prewedding, wisuda, keluarga, dan foto produk — dengan jadwal yang
+              {settings.tagline}. Prewedding, wisuda, dan sesi keluarga — dengan jadwal yang
               jelas dan hasil yang bisa Anda lihat sebelum memesan.
             </p>
             <div className="mt-7 flex flex-wrap gap-2">
@@ -154,13 +154,13 @@ export function HomePage() {
         <div className="wrap">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-primary">Galeri</p>
+              <p className="text-[11.5px] font-bold uppercase tracking-[0.1em] text-primary">Portofolio</p>
               <h2 id="galeri-title" className="mt-2 font-serif text-[clamp(1.7rem,3.4vw,2.6rem)] font-normal leading-[1.1] text-ink">
                 Hasil kerja, bukan janji.
               </h2>
             </div>
-            <Button to="/galeri" variant="secondary" size="sm">
-              Semua foto
+            <Button to="/portofolio" variant="secondary" size="sm">
+              Lihat portofolio
             </Button>
           </div>
 
@@ -168,7 +168,7 @@ export function HomePage() {
             {shots.map((shot) => (
               <li key={shot.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface">
                 <img
-                  src={shot.url}
+                  src={deliver(shot.url, 700)}
                   alt={shot.alt ?? "Foto sesi di Mutu Studio"}
                   width={600}
                   height={600}

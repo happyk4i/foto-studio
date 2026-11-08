@@ -16,8 +16,8 @@ export function TentangPage() {
             {settings.name}
           </h1>
           <p className="mt-3 max-w-[52ch] text-[15px] leading-relaxed text-ink-soft">
-            Studio foto di {settings.city}. Kami mengerjakan prewedding, wisuda, keluarga, dan foto
-            produk dengan pendekatan yang tenang: cahaya yang cukup, arahan yang jelas, dan hasil yang
+            Studio foto di {settings.city}. Kami mengerjakan prewedding, wisuda, dan sesi keluarga
+            dengan pendekatan yang tenang: cahaya yang cukup, arahan yang jelas, dan hasil yang
             tidak berlebihan saat diedit.
           </p>
 

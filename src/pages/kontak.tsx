@@ -34,8 +34,8 @@ export function KontakPage() {
           <li className="rounded-[var(--radius-lg)] border border-line bg-surface p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Instagram</p>
             <p className="mt-1 text-[15px] font-bold text-ink">{settings.instagram}</p>
-            <Button to="/galeri" variant="secondary" size="sm" className="mt-3">
-              Lihat galeri
+            <Button to="/portofolio" variant="secondary" size="sm" className="mt-3">
+              Lihat portofolio
             </Button>
           </li>
 

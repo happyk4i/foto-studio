@@ -254,10 +254,9 @@ export async function addGalleryItem(input: { url: string; category: string; alt
   if (error) fail(error);
 }
 
-export async function deleteGalleryItem(id: string, url: string) {
-  if (!/^https?:\/\//i.test(url)) {
-    await supabase.storage.from("gallery").remove([url]);
-  }
+// Hanya menghapus baris galeri. File di Cloudinary dibiarkan (hapus manual di dashboard
+// Cloudinary) karena penghapusan lewat API butuh signature server.
+export async function deleteGalleryItem(id: string) {
   const { error } = await supabase.from("gallery").delete().eq("id", id);
   if (error) fail(error);
 }

@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const ROUTES = [
-  ["galeri", "Galeri Foto", "Contoh hasil sesi prewedding, wisuda, keluarga, dan produk di Mutu Studio."],
+  ["portofolio", "Portofolio Foto", "Contoh hasil sesi prewedding, wisuda, dan keluarga di Mutu Studio."],
   ["paket", "Paket & Harga", "Daftar paket foto beserta durasi dan harga. Tanpa biaya tersembunyi."],
   ["booking", "Ajukan Jadwal", "Pilih layanan, paket, dan jam kosong, lalu kirim pengajuan booking."],
   ["tentang", "Tentang Studio", "Alamat, jam operasional, dan cara kerja Mutu Studio."],

@@ -2,9 +2,10 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { useSettings } from "@/hooks/use-settings";
+import { deliver } from "@/lib/cloudinary";
 import { getGallery, getServices } from "@/lib/queries";
 
-export function GaleriPage() {
+export function PortofolioPage() {
   const { settings } = useSettings();
   const { data: photos = [] } = useQuery({ queryKey: ["gallery"], queryFn: getGallery });
   const { data: services = [] } = useQuery({ queryKey: ["services"], queryFn: getServices });
@@ -24,12 +25,12 @@ export function GaleriPage() {
   return (
     <section className="section">
       <div className="wrap">
-        <Badge intent="primary">Galeri</Badge>
+        <Badge intent="primary">Portofolio</Badge>
         <h1 className="mt-3 font-serif text-[clamp(2rem,4vw,3rem)] font-normal leading-[1.1] text-ink">
-          Karya {settings.name}
+          Portofolio {settings.name}
         </h1>
         <p className="mt-2 max-w-[52ch] text-[14.5px] leading-relaxed text-ink-soft">
-          Sebagian hasil sesi prewedding, wisuda, keluarga, dan produk. Foto di halaman ini adalah
+          Sebagian hasil sesi prewedding, wisuda, dan keluarga. Foto di halaman ini adalah
           contoh; karya terbaru kami kirim lewat WhatsApp.
         </p>
 
@@ -60,7 +61,7 @@ export function GaleriPage() {
             {shown.map((photo) => (
               <li key={photo.id} className="overflow-hidden rounded-[var(--radius-md)] border border-line bg-surface">
                 <img
-                  src={photo.url}
+                  src={deliver(photo.url, 900)}
                   alt={photo.alt ?? "Foto sesi di studio"}
                   width={800}
                   height={800}
