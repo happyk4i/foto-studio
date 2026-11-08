@@ -6,6 +6,8 @@ export type StudioSettings = {
   phone: string;
   instagram: string;
   hours: { day: string; open: string; close: string; closed?: boolean }[];
+  /** URL Web App Apps Script untuk rekap pendapatan ke Google Spreadsheet. */
+  sheet_webhook: string;
 };
 
 /** Dipakai saat DB belum terisi; admin bisa mengubah semuanya di /admin/pengaturan. */
@@ -25,4 +27,5 @@ export const STUDIO_FALLBACK: StudioSettings = {
     { day: "Sabtu", open: "10.00", close: "20.00" },
     { day: "Minggu", open: "-", close: "-", closed: true },
   ],
+  sheet_webhook: "",
 };

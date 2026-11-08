@@ -261,6 +261,14 @@ export async function deleteGalleryItem(id: string) {
   if (error) fail(error);
 }
 
+export async function saveSheetWebhook(url: string) {
+  const { error } = await supabase
+    .from("settings")
+    .update({ sheet_webhook: url.trim(), updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) fail(error);
+}
+
 export async function saveSettings(input: {
   name: string;
   tagline: string;

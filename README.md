@@ -89,6 +89,19 @@ insert into public.admin_users (user_id) values ('<auth user id>');
   sudah dipindahkan semua ke Cloudinary (`src/lib/media.ts`).
 - **Storage** bucket `gallery` lama tidak dipakai lagi; dibiarkan agar tidak menghapus objek lama.
 
+## Rekap ke Google Spreadsheet
+
+Admin › Pendapatan › **Kirim ke Google Sheet** mengirim seluruh transaksi + ringkasan ke Google
+Spreadsheet lewat **Apps Script Web App** (gratis, tanpa OAuth, tanpa service account):
+
+1. Buat Spreadsheet, buka Extensions → Apps Script, tempel kode dari panel admin (`src/lib/sheets.ts`).
+2. Deploy → New deployment → Web app, Execute as **Me**, Who has access **Anyone**.
+3. Tempel URL `/exec` ke kolom di panel → simpan otomatis saat mengirim.
+
+Aplikasi mengirim `POST` dengan `Content-Type: text/plain` (menghindari preflight CORS). Apps Script
+tidak mengirim header CORS, jadi balasannya tidak selalu bisa dibaca — toast akan berbunyi
+“terkirim, cek Spreadsheet” pada kasus itu. CSV tetap tersedia sebagai cadangan.
+
 ## Alur bisnis
 
 1. Klien mengisi form booking: layanan → paket → tanggal → jam. Slot dihitung dari
