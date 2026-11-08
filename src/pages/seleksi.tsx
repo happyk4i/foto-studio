@@ -123,7 +123,7 @@ function Gallery({
     if (busy) return;
 
     if (locked.has(fileId)) {
-      toast.error("Foto ini sudah diunduh dan terkunci — tidak bisa dibatalkan atau diganti.");
+      toast.error("Foto ini sudah diunduh. Terkunci: tidak bisa diunduh lagi, dibatalkan, atau diganti.");
       return;
     }
 
@@ -325,9 +325,14 @@ function Gallery({
                 </span>
                 <span className="flex shrink-0 items-center gap-2">
                   {pick.downloaded_at ? (
-                    <Badge intent="success" size="sm">
-                      terkunci
-                    </Badge>
+                    <span className="flex items-center gap-2">
+                      <Badge intent="success" size="sm">
+                        terkunci
+                      </Badge>
+                      <span aria-disabled="true" className="text-[12px] font-semibold text-ink-soft">
+                        Tidak bisa diunduh lagi
+                      </span>
+                    </span>
                   ) : (
                     <>
                       <button
