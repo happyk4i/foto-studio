@@ -3,7 +3,7 @@ const KEY = import.meta.env.VITE_GOOGLE_API_KEY as string | undefined;
 
 export const hasDriveKey = Boolean(KEY);
 
-export type DriveFile = { id: string; name: string; thumbnail: string };
+export type DriveFile = { id: string; name: string; thumbnail: string; link: string };
 
 /** Ambil folder id dari tautan Drive: /folders/<id>, ?id=<id>, atau id mentah. */
 export function folderIdFromUrl(url: string): string {
@@ -22,7 +22,7 @@ export async function driveList(folderId: string): Promise<{ files: DriveFile[];
   const params = new URLSearchParams({
     q: `'${folderId}' in parents and mimeType contains 'image/' and trashed = false`,
     key: KEY,
-    fields: "files(id,name,thumbnailLink)",
+    fields: "files(id,name,thumbnailLink,webViewLink)",
     pageSize: "200",
     orderBy: "name",
   });
@@ -30,15 +30,25 @@ export async function driveList(folderId: string): Promise<{ files: DriveFile[];
   try {
     const response = await fetch(`https://www.googleapis.com/drive/v3/files?${params}`);
     if (!response.ok) {
-      const body = await response.text();
-      return { files: [], error: response.status === 403 ? "key-ditolak" : body.slice(0, 120) };
+      const code =
+        response.status === 404
+          ? "folder tidak ditemukan"
+          : response.status === 403
+            ? "folder tidak bisa dibaca (pastikan dibagikan ke publik)"
+            : response.status === 400
+              ? "API key ditolak"
+              : `HTTP ${response.status}`;
+      return { files: [], error: code };
     }
-    const data = (await response.json()) as { files?: { id: string; name: string; thumbnailLink?: string }[] };
+    const data = (await response.json()) as {
+      files?: { id: string; name: string; thumbnailLink?: string; webViewLink?: string }[];
+    };
     return {
       files: (data.files ?? []).map((file) => ({
         id: file.id,
         name: file.name,
         thumbnail: (file.thumbnailLink ?? "").replace(/=s\d+$/, "=s600"),
+        link: file.webViewLink ?? `https://drive.google.com/file/d/${file.id}/view`,
       })),
     };
   } catch (error) {

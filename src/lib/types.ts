@@ -76,7 +76,8 @@ export type ClientGallery = {
   title: string;
   drive_url: string;
   drive_folder_id: string;
-  quota: number;
+  /** 0 = tanpa batas unduh. */
+  download_limit: number;
   expires_on: string | null;
   is_open: boolean;
   booking_id: string | null;
@@ -89,7 +90,8 @@ export type GallerySession = {
   code: string;
   title: string;
   drive_folder_id: string;
-  quota: number;
+  /** 0 = tanpa batas unduh. */
+  download_limit: number;
   expires_on: string | null;
   is_open: boolean;
   picks: GalleryPick[];

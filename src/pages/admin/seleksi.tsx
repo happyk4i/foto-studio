@@ -12,7 +12,7 @@ type Draft = {
   title: string;
   driveUrl: string;
   pin: string;
-  quota: string;
+  downloadLimit: string;
   expiresOn: string;
   bookingCode: string;
   isOpen: boolean;
@@ -23,7 +23,7 @@ const emptyDraft: Draft = {
   title: "",
   driveUrl: "",
   pin: "",
-  quota: "20",
+  downloadLimit: "0",
   expiresOn: "",
   bookingCode: "",
   isOpen: true,
@@ -45,7 +45,7 @@ export function AdminSeleksi() {
         driveUrl: input.driveUrl,
         folderId,
         pin: input.pin || undefined,
-        quota: Number(input.quota) || 20,
+        downloadLimit: Number(input.downloadLimit) || 0,
         expiresOn: input.expiresOn || null,
         isOpen: input.isOpen,
         bookingCode: input.bookingCode,
@@ -126,15 +126,18 @@ export function AdminSeleksi() {
               />
             </label>
             <label className="block">
-              <span className="text-[12px] text-ink-soft">Kuota pilihan</span>
+              <span className="text-[12px] text-ink-soft">Batas unduh foto (0 = tanpa batas)</span>
               <input
                 type="number"
-                min={1}
+                min={0}
                 max={500}
-                value={draft.quota}
-                onChange={(event) => setDraft({ ...draft, quota: event.target.value })}
+                value={draft.downloadLimit}
+                onChange={(event) => setDraft({ ...draft, downloadLimit: event.target.value })}
                 className="mt-1 min-h-10 w-full rounded-[var(--radius-md)] border border-line bg-surface px-3 text-[13.5px] text-ink"
               />
+              <span className="mt-1 block text-[11.5px] text-ink-soft">
+                Isi 0 bila klien boleh mengunduh sebanyak apa pun.
+              </span>
             </label>
             <label className="block">
               <span className="text-[12px] text-ink-soft">Berlaku sampai (opsional)</span>
@@ -196,7 +199,7 @@ export function AdminSeleksi() {
                     <span className="font-mono text-[11.5px] text-ink-soft">{gallery.code}</span>
                   </div>
                   <p className="mt-1 text-[12.5px] text-ink-soft">
-                    Kuota {gallery.quota} ·{" "}
+                    Batas unduh {gallery.download_limit === 0 ? "tanpa batas" : gallery.download_limit} ·{" "}
                     {gallery.expires_on ? `sampai ${gallery.expires_on}` : "tanpa batas waktu"}
                   </p>
                 </div>
@@ -220,7 +223,7 @@ export function AdminSeleksi() {
                         title: gallery.title,
                         driveUrl: gallery.drive_url,
                         pin: "",
-                        quota: String(gallery.quota),
+                        downloadLimit: String(gallery.download_limit),
                         expiresOn: gallery.expires_on ?? "",
                         bookingCode: "",
                         isOpen: gallery.is_open,
@@ -274,7 +277,8 @@ function PickList({ gallery }: { gallery: ClientGallery }) {
   return (
     <div className="mt-3 rounded-[var(--radius-md)] bg-surface-muted/50 p-3">
       <p className="text-[12px] font-bold text-ink">
-        {picks.length} dari {gallery.quota} pilihan
+        {picks.length} dipilih
+        {gallery.download_limit === 0 ? " · tanpa batas unduh" : ` · dari batas ${gallery.download_limit}`}
       </p>
       <ol className="mt-1.5 list-inside list-decimal text-[12.5px] text-ink-soft">
         {picks.map((pick) => (

@@ -321,7 +321,7 @@ export async function saveGallery(input: {
   driveUrl: string;
   folderId: string;
   pin?: string;
-  quota: number;
+  downloadLimit: number;
   expiresOn?: string | null;
   isOpen: boolean;
   bookingCode?: string;
@@ -332,7 +332,7 @@ export async function saveGallery(input: {
     p_drive_url: input.driveUrl,
     p_drive_folder_id: input.folderId,
     p_pin: input.pin ?? null,
-    p_quota: input.quota,
+    p_download_limit: input.downloadLimit,
     p_expires_on: input.expiresOn || null,
     p_is_open: input.isOpen,
     p_booking_code: input.bookingCode || null,

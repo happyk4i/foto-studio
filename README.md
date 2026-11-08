@@ -124,8 +124,11 @@ pilihan, dan masa berlaku. Klien membuka `/seleksi/<kode>` lalu memasukkan PIN.
 - Semua baca/tulis klien lewat RPC `security definer` (`gallery_open`, `gallery_pick`,
   `gallery_unpick`); PIN dicocokkan dengan `crypt()` di DB, tabelnya tidak bisa dibaca anon.
 - Kuota ditegakkan di DB (`23514 Kuota pilihan sudah penuh`), bukan hanya menonaktifkan tombol.
-- Dengan `VITE_GOOGLE_API_KEY` (Google Cloud → Drive API, gratis) klien memilih lewat thumbnail;
-  tanpa key, halaman menampilkan folder Drive mode lihat saja + input nama file.
+- `download_limit` = batas unduh: **0 berarti tanpa batas**, selain itu jumlah foto yang boleh
+  diambil klien. Ditegakkan di DB (`23514 Batas unduh sudah tercapai`).
+- Dengan `VITE_GOOGLE_API_KEY` (Google Cloud → Drive API) klien memilih lewat thumbnail dan
+  mendapat tautan **Unduh** per foto; bila folder tidak publik / key kosong, halaman memakai
+  tampilan folder Drive + input nama file. Batasi API key ke HTTP referrer domain studio.
 - Admin melihat dan menyalin daftar nama file yang dipilih klien.
 
 ## Catatan teknis

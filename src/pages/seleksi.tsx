@@ -97,7 +97,10 @@ function Gallery({
   const [driveError, setDriveError] = useState("");
   const [manualName, setManualName] = useState("");
   const [busy, setBusy] = useState(false);
-  const [remaining, setRemaining] = useState(session.quota - session.picks.length);
+  // -1 = tanpa batas unduh
+  const [remaining, setRemaining] = useState(
+    session.download_limit === 0 ? -1 : session.download_limit - session.picks.length,
+  );
 
   const picked = new Set(session.picks.map((pick) => pick.file_id));
 
@@ -123,8 +126,8 @@ function Gallery({
         setRemaining(left);
         onSession({ ...session, picks: session.picks.filter((pick) => pick.file_id !== fileId) });
       } else {
-        if (remaining <= 0) {
-          toast.error(`Kuota ${session.quota} foto sudah terpakai.`);
+        if (remaining === 0) {
+          toast.error("Batas unduh sudah tercapai. Batalkan satu pilihan untuk mengganti.");
           return;
         }
         const left = await pickPhoto(code, pin, fileId, fileName);
@@ -150,7 +153,9 @@ function Gallery({
           <Badge intent="primary">{code}</Badge>
           <h1 className="mt-2 text-[22px] font-extrabold tracking-[-0.02em] text-ink">{session.title}</h1>
           <p className="text-[13px] text-ink-soft">
-            Pilih maksimal {session.quota} foto · terpakai {session.quota - remaining}
+            {session.download_limit === 0
+              ? "Unduh tanpa batas"
+              : `Batas unduh ${session.download_limit} foto · sisa ${Math.max(0, remaining)}`}
             {session.expires_on ? ` · akses sampai ${session.expires_on}` : ""}
           </p>
         </div>
@@ -169,7 +174,7 @@ function Gallery({
         </Button>
       </div>
 
-      {!hasDriveKey && (
+      {(!hasDriveKey || driveError) && (
         <div className="mt-4">
           <div className="overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface">
             <iframe
@@ -180,13 +185,19 @@ function Gallery({
             />
           </div>
           <div className="mt-3 rounded-[var(--radius-md)] border border-line bg-surface p-3">
+            {driveError && (
+              <p className="mb-2 text-[12px] text-ink-soft">
+                Folder tidak bisa dibaca otomatis ({driveError}). Lihat lewat Drive di atas, lalu tulis
+                nama file pilihan Anda.
+              </p>
+            )}
             <p className="text-[12.5px] font-bold text-ink">Tambahkan foto pilihan</p>
             <p className="text-[12px] text-ink-soft">
               Tulis nama file persis seperti di Drive (contoh: DSC_0142.JPG), lalu tekan Tambah.
             </p>
-            {remaining <= 0 && (
+            {remaining === 0 && (
               <p className="mt-2 text-[12px] font-semibold text-warning">
-                Kuota penuh. Batalkan salah satu pilihan untuk menggantinya.
+                Batas unduh tercapai. Batalkan salah satu pilihan untuk menggantinya.
               </p>
             )}
             <div className="mt-2 flex flex-wrap gap-2">
@@ -198,7 +209,7 @@ function Gallery({
               />
               <Button
                 size="sm"
-                disabled={!manualName.trim() || busy || remaining <= 0}
+                disabled={!manualName.trim() || busy || remaining === 0}
                 onClick={() => {
                   const name = manualName.trim();
                   void toggle(name, name);
@@ -212,16 +223,8 @@ function Gallery({
         </div>
       )}
 
-      {hasDriveKey && (
+      {hasDriveKey && !driveError && (
         <div className="mt-4">
-          {driveError && (
-            <p className="mb-3 rounded-lg border border-line bg-surface-muted/60 p-3 text-[12.5px] text-ink-soft">
-              Gagal membaca folder Drive ({driveError}). Tautan klien:{" "}
-              <a href={session.drive_folder_id ? embed : "#"} className="font-semibold text-primary">
-                buka folder
-              </a>
-            </p>
-          )}
           {files === null ? (
             <p className="text-[13px] text-ink-soft">Memuat foto…</p>
           ) : files.length === 0 ? (
@@ -273,7 +276,8 @@ function Gallery({
 
       <section className="mt-6" aria-labelledby="pilihan">
         <h2 id="pilihan" className="text-[15px] font-bold text-ink">
-          Pilihan Anda ({session.picks.length}/{session.quota})
+          Foto pilihan Anda ({session.picks.length}
+          {session.download_limit === 0 ? "" : `/${session.download_limit}`})
         </h2>
         {session.picks.length === 0 ? (
           <p className="mt-2 text-[13px] text-ink-soft">Belum ada foto dipilih.</p>
@@ -287,13 +291,25 @@ function Gallery({
                 <span className="text-ink">
                   {index + 1}. {pick.file_name ?? pick.file_id}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => void toggle(pick.file_id, pick.file_name ?? pick.file_id)}
-                  className="text-[12px] font-bold text-error"
-                >
-                  Batalkan
-                </button>
+                <span className="flex shrink-0 items-center gap-3">
+                  {hasDriveKey && (
+                    <a
+                      href={files?.find((file) => file.id === pick.file_id)?.link ?? "#"}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[12px] font-bold text-primary"
+                    >
+                      Unduh
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void toggle(pick.file_id, pick.file_name ?? pick.file_id)}
+                    className="text-[12px] font-bold text-error"
+                  >
+                    Batalkan
+                  </button>
+                </span>
               </li>
             ))}
           </ol>
