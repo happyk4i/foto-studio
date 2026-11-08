@@ -77,9 +77,14 @@ export function BookingStatusPage() {
 
             <dl className="mt-5 grid gap-3 sm:grid-cols-2">
               <div>
-                <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">Jadwal</dt>
-                <dd className="mt-1 text-[14px] text-ink">
-                  {tanggal(data.start_at)} · {jam(data.start_at)}–{jam(data.end_at)} WIB
+                <dt className="text-[11px] font-bold uppercase tracking-[0.06em] text-ink-soft">
+                  Datang pada
+                </dt>
+                <dd className="mt-1 text-[14px] font-semibold text-ink">
+                  {tanggal(data.start_at)} · pukul {jam(data.start_at)} WIB
+                </dd>
+                <dd className="text-[12.5px] text-ink-soft">
+                  Sesi berlangsung {jam(data.start_at)}–{jam(data.end_at)} WIB
                 </dd>
               </div>
               <div>

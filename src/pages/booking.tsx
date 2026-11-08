@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useSettings } from "@/hooks/use-settings";
 import { createBooking, getAddons, getBusySlots, getPackages, getServices, type BusySlot } from "@/lib/queries";
 import type { Addon, Package } from "@/lib/types";
-import { rupiah, waLink } from "@/lib/utils";
+import { rupiah, tanggalSingkat, waLink } from "@/lib/utils";
 
 const TZ = "+07:00";
 const DAY_NAME = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -30,11 +30,11 @@ export function BookingPage() {
   const { data: packages = [] } = useQuery({ queryKey: ["packages"], queryFn: getPackages });
   const { data: addons = [] } = useQuery({ queryKey: ["addons"], queryFn: getAddons });
 
-  const presetPackage = packages.find((item) => item.id === params.get("paket"));
-  const presetService = params.get("layanan") ?? presetPackage?.service_slug ?? "";
+  const paramPaket = params.get("paket");
+  const paramLayanan = params.get("layanan");
 
-  const [serviceSlug, setServiceSlug] = useState(presetService);
-  const [packageId, setPackageId] = useState(presetPackage?.id ?? "");
+  const [serviceSlug, setServiceSlug] = useState(paramLayanan ?? "");
+  const [packageId, setPackageId] = useState(paramPaket ?? "");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -44,14 +44,35 @@ export function BookingPage() {
 
   const selectedPackage: Package | undefined = packages.find((item) => item.id === packageId);
 
-  useEffect(() => {
-    if (!serviceSlug && services.length > 0) setServiceSlug(services[0].slug);
-  }, [serviceSlug, services]);
+  const firstPackageOf = (slug: string) =>
+    packages.find((item) => item.is_active && item.service_slug === slug)?.id ?? "";
 
-  useEffect(() => {
-    setPackageId("");
+  function pickService(slug: string) {
+    setServiceSlug(slug);
+    setPackageId(firstPackageOf(slug));
     setTime("");
-  }, [serviceSlug]);
+  }
+
+  // Tautan ?paket= / ?layanan= baru bisa diterapkan setelah katalog termuat.
+  useEffect(() => {
+    if (packages.length === 0) return;
+
+    if (paramPaket) {
+      const target = packages.find((item) => item.id === paramPaket);
+      if (target) {
+        setServiceSlug(target.service_slug);
+        setPackageId(target.id);
+        return;
+      }
+    }
+
+    const slug = serviceSlug || paramLayanan || services[0]?.slug || "";
+    if (!serviceSlug && slug) {
+      pickService(slug);
+      return;
+    }
+    if (!packageId && slug) setPackageId(firstPackageOf(slug));
+  }, [packages, services, paramPaket, paramLayanan, serviceSlug, packageId]);
 
   const { data: busy = [] } = useQuery<BusySlot[]>({
     queryKey: ["busy", date],
@@ -178,7 +199,7 @@ export function BookingPage() {
                   key={service.slug}
                   type="button"
                   aria-pressed={serviceSlug === service.slug}
-                  onClick={() => setServiceSlug(service.slug)}
+                  onClick={() => pickService(service.slug)}
                   className={`min-h-10 rounded-full border px-3.5 text-[13px] font-semibold ${
                     serviceSlug === service.slug
                       ? "border-primary bg-primary/12 text-primary"
@@ -214,7 +235,10 @@ export function BookingPage() {
                       name="paket"
                       value={item.id}
                       checked={packageId === item.id}
-                      onChange={() => setPackageId(item.id)}
+                      onChange={() => {
+                        setPackageId(item.id);
+                        setTime("");
+                      }}
                       className="size-4 accent-[var(--color-primary)]"
                     />
                   </label>
@@ -223,7 +247,7 @@ export function BookingPage() {
           </fieldset>
 
           <fieldset className="mt-6">
-            <legend className="text-[12.5px] font-bold text-ink">3. Tanggal & jam</legend>
+            <legend className="text-[12.5px] font-bold text-ink">3. Jadwal: tanggal & jam datang</legend>
             <div className="mt-2 grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="text-[12px] text-ink-soft">Tanggal</span>
@@ -254,7 +278,16 @@ export function BookingPage() {
 
             {date && !dayHours?.closed && (
               <div className="mt-3">
-                <span className="text-[12px] text-ink-soft">Jam mulai</span>
+                <span className="text-[12px] text-ink-soft">Jam datang</span>
+                {time && selectedPackage && (
+                  <span className="ml-2 text-[12px] text-ink-soft">
+                    · sesi {time}–{(() => {
+                      const [h, m] = time.split(".").map(Number);
+                      const end = h * 60 + m + selectedPackage.duration_minutes;
+                      return `${String(Math.floor(end / 60)).padStart(2, "0")}.${String(end % 60).padStart(2, "0")}`;
+                    })()} WIB
+                  </span>
+                )}
                 {!selectedPackage ? (
                   <p className="mt-1 text-[13px] text-ink-soft">Pilih paket dulu untuk melihat slot.</p>
                 ) : slots.length === 0 ? (
@@ -390,9 +423,9 @@ export function BookingPage() {
                 <dd className="text-right font-semibold text-ink">{selectedPackage?.name ?? "—"}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-ink-soft">Jadwal</dt>
+                <dt className="text-ink-soft">Jam datang</dt>
                 <dd className="text-right font-semibold text-ink">
-                  {date ? `${date} · ${time || "—"}` : "—"}
+                  {date ? `${tanggalSingkat(date)} · ${time || "—"}` : "—"}
                 </dd>
               </div>
               {activeAddons
