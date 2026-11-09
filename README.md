@@ -26,7 +26,7 @@ src/
   hooks/              use-settings, use-admin (query + ringkasan uang)
   lib/                supabase, queries (semua akses data), types, utils, media, defaults
 supabase/migrations/  skema + RLS + seed
-scripts/              prerender.mjs (build), sql.mjs (jalankan SQL ke remote)
+scripts/              prerender.mjs (build), serve.mjs (server produksi SPA), sql.mjs (SQL remote)
 ```
 
 ## Menjalankan
@@ -184,6 +184,13 @@ Gradasi (utility di `src/index.css`): `.bg-brand-gradient` (biru tua â†’ biru â†
 `.bg-hero-glow` (aura radial biru/hijau di hero), `.bg-brand-soft`, `.text-gradient` (teks
 gradasi), `.rule-gradient` (garis pemisah gradasi). Semua teks putih di atas gradasi sudah
 diukur: 13.2:1 di ujung biru tua, 5.5:1 di ujung hijau.
+
+## Deploy
+
+Situs ini di-hosting dari laptop sendiri: `npm run build` lalu `npm run serve` (port 4173), dan
+domain `mutustudio.store` diarahkan lewat **Cloudflare Tunnel**. Langkah lengkap, termasuk solusi
+rute SPA, autostart Windows, dan setelan Supabase/Google API key ada di
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ## Catatan teknis
 

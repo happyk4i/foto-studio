@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /masuk
+Disallow: /seleksi
+
+Sitemap: https://mutustudio.store/sitemap.xml
