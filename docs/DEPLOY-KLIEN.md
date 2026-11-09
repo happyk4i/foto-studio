@@ -43,7 +43,10 @@ ingress:
 
 Validasi tanpa menyambung: `cloudflared --config config.yml tunnel ingress validate` → `OK`.
 
-## B. Di laptop klien
+## B. Di laptop klien (Windows)
+
+Klien memakai Windows. Semua langkah di bawah lewat Command Prompt biasa; tidak perlu admin
+kecuali bila memasang `cloudflared` sebagai service.
 
 1. **Node.js LTS** — <https://nodejs.org> (Windows Installer).
 2. **cloudflared** — unduh `cloudflared-windows-amd64.exe`, simpan sebagai
@@ -63,14 +66,26 @@ Validasi tanpa menyambung: `cloudflared --config config.yml tunnel ingress valid
    `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`.
 7. Power & sleep → **Never**; laptop klien wajib menyala.
 
+Laporan balik dari klien (3 perintah, hasil diharapkan `v20+`, `cloudflared version …`, `200`):
+
+```
+node -v
+C:\cloudflared\cloudflared.exe --version
+curl -o NUL -w "%{http_code}" http://localhost:4173
+```
+
 ## C. Saklar DNS (dari laptop pemilik, setelah B selesai)
 
 Belum ada trafik yang pindah sampai langkah ini dijalankan:
 
-```powershell
-cloudflared tunnel route dns --overwrite-dns mutustudio-klien mutustudio.store
-cloudflared tunnel route dns --overwrite-dns mutustudio-klien www.mutustudio.store
+```bash
+node scripts/saklar-klien.mjs            # pindah ke laptop klien
+node scripts/saklar-klien.mjs --balik    # kembalikan ke laptop pemilik
 ```
+
+Skrip memakai **UUID** tunnel (nama dicocokkan prefix oleh `cloudflared`, jadi
+`mutustudio-klien` bisa salah dianggap `mutustudio`), menolak memindah bila tunnel tujuan belum
+punya konektor, dan membalikkan sendiri kalau situs tidak merespons setelah dipindah.
 
 Lalu di laptop lama:
 
