@@ -87,10 +87,19 @@ Buka **Task Scheduler → Create Task**:
 - Start in: `C:\file adek\Hermes\Hermes Brain\foto studio`
 - Centang *Run whether user is logged on or not* bila perlu
 
-Tunnel: `cloudflared service install` (sekali) lalu jalankan service-nya, atau satu Task Scheduler
-kedua dengan perintah `cloudflared tunnel run mutustudio`.
+Tunnel lebih mudah dijadikan **Windows service** (sekali, lalu hidup sendiri saat boot):
+
+```powershell
+cloudflared service install
+```
+
+Kalau lebih suka cara manual: Task Scheduler kedua dengan perintah `cloudflared tunnel run
+mutustudio`.
 
 Set juga **Power & sleep → Sleep: Never** saat laptop jadi server.
+
+**Pembagian peran:** semua perintah di atas dijalankan **di laptop ini** oleh Tuan Muda (pemilik).
+Klien tidak memasang apa pun — mereka hanya membuka `https://mutustudio.store` di browser.
 
 ## 5. Setelan di dashboard (sekali, di luar aplikasi)
 
