@@ -55,6 +55,9 @@ cloudflared tunnel route dns mutustudio mutustudio.store
 cloudflared tunnel route dns mutustudio www.mutustudio.store
 ```
 
+Hasil di mesin ini: tunnel `mutustudio` (id `f2928777-...`) + `~/.cloudflared/config.yml`
+↳ `mutustudio.store` dan `www.mutustudio.store` → `http://localhost:4173`.
+
 `~/.cloudflared/config.yml`:
 
 ```yaml
@@ -79,22 +82,24 @@ DNS cukup CNAME ke `<ID-TUNNEL>.cfargotunnel.com` — **jangan** tambah A record
 
 ## 4. Hidupkan otomatis saat laptop menyala
 
-Buka **Task Scheduler → Create Task**:
+Cara yang dipakai di mesin ini (tidak butuh hak admin): `scripts/start-mutu.vbs` dijalankan dari
+folder Startup Windows.
 
-- Trigger: *At log on*
-- Action: *Start a program* → `C:\Program Files\nodejs\node.exe`
-- Arguments: `scripts\serve.mjs`
-- Start in: `C:\file adek\Hermes\Hermes Brain\foto studio`
-- Centang *Run whether user is logged on or not* bila perlu
-
-Tunnel lebih mudah dijadikan **Windows service** (sekali, lalu hidup sendiri saat boot):
-
-```powershell
-cloudflared service install
+```bash
+cp scripts/start-mutu.vbs "$APPDATA/Microsoft/Windows/Start Menu/Programs/Startup/"
+wscript.exe scripts/start-mutu.vbs   # uji manual
 ```
 
-Kalau lebih suka cara manual: Task Scheduler kedua dengan perintah `cloudflared tunnel run
-mutustudio`.
+Isi skripnya: menjalankan `node scripts/serve.mjs` (port 4173) lalu `cloudflared tunnel run
+mutustudio`, keduanya tanpa jendela.
+
+Alternatif bila punya hak admin:
+
+- `schtasks /Create /TN MutuStudioServer /TR "node ...\scripts\serve.mjs" /SC ONLOGON /RL LIMITED`
+  (di mesin ini ditolak tanpa elevasi)
+- `cloudflared service install` untuk tunnel sebagai Windows service — perhatikan service berjalan
+  sebagai SYSTEM sehingga membaca `C:\Windows\System32\config\systemprofile\.cloudflared`,
+  bukan folder user; perlu `--config` eksplisit.
 
 Set juga **Power & sleep → Sleep: Never** saat laptop jadi server.
 
